@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" fill="none">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#292A28"/>
+      <stop offset="1" stop-color="#74756E"/>
+    </linearGradient>
+    <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ECE9E1" fill-opacity=".72"/>
+    </pattern>
+  </defs>
+  <rect width="760" height="340" fill="url(#fade)"/>
+  <path d="M75 310V92l160-53v271M235 310V74l172-29v265M407 310V84l159 34v192M566 310V118l116 51v141" stroke="#E8E4DA" stroke-opacity=".38" stroke-width="2"/>
+  <path d="M75 145l160 27 172-19 159 32 116 38M75 207l160 23 172-11 159 29 116 34M235 39v271M407 45v265M566 118v192" stroke="#E8E4DA" stroke-opacity=".27"/>
+  <path d="M75 92l160-53 172-24 159 34 116 51-116-34-159-34-172 35z" fill="#B4B1A8" fill-opacity=".24"/>
+  <path d="M75 92v218h607V169l-116-51-159-34-172-10z" fill="url(#dots)" opacity=".8"/>
+  <g fill="#F0EEE8">
+    <circle cx="108" cy="111" r="2"/><circle cx="137" cy="124" r="2"/><circle cx="192" cy="89" r="2"/><circle cx="266" cy="73" r="2"/><circle cx="326" cy="69" r="2"/><circle cx="449" cy="87" r="2"/><circle cx="511" cy="112" r="2"/><circle cx="613" cy="157" r="2"/><circle cx="675" cy="212" r="2"/>
+    <circle cx="118" cy="187" r="2"/><circle cx="287" cy="201" r="2"/><circle cx="374" cy="176" r="2"/><circle cx="467" cy="210" r="2"/><circle cx="564" cy="241" r="2"/><circle cx="209" cy="278" r="2"/><circle cx="339" cy="267" r="2"/><circle cx="496" cy="285" r="2"/>
+  </g>
+  <path d="M74 310h609" stroke="#F0EEE8" stroke-opacity=".55"/>
+</svg>

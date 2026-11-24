@@ -1,116 +1,65 @@
-# SiteTwin AI 
-### AI-Based Construction Deviation Detection Using Point Clouds
+# SiteTwin AI
 
-## About the Project
+A local web application for comparing building design models with as-built LiDAR point clouds.
 
-**SiteTwin AI** is a 3D construction inspection system designed to detect and measure geometric deviations between a building's original design and its actual construction.
+The frontend includes an interactive dashboard and analysis-workspace demo. Sample projects, scans, metrics, and anomalies are **illustrative only**; they are not generated from real point clouds. The FastAPI backend still has no processing algorithms, durable upload storage, database, Azure deployment, or large sample datasets.
 
-The system compares a planned 3D building model (BIM) with a LiDAR-generated point cloud representing the as-built structure.
+## Structure
 
-For example, if a wall was designed to be 20 cm thick but was constructed with a different thickness or position, SiteTwin AI aims to identify, measure, and visualize the deviation.
+- `frontend/src/routes/`: `__root.tsx` app shell, dashboard (`index.tsx`), new project, project workspace, reports, settings, and fallback routes.
+- `frontend/src/components/app/`: responsive sidebar shell, nav definition, header, badges, cards, and notification context.
+- `frontend/src/components/workspace/`: lazily loaded Three.js comparison workspace.
+- `frontend/src/lib/`: demo project and dashboard data, local demo store, deterministic illustrative analysis, and PDF report actions.
+- `frontend/src/services/api.ts`: REST client seam for the independent backend.
+- `backend/`: FastAPI project, upload, and analysis routes; Pydantic schemas; and placeholder preprocessing, registration, deviation-detection, and report services.
+- `docs/`: architecture and REST API documentation (`architecture.md`, `api-documentation.md`).
+- `sample-data/README.md`: sample-data guidance only.
+- `backend/.env.example`: documents the local CORS origins setting.
+- `AGENTS.md`, `roadmap.md`: repository conventions and remaining integration work.
 
-The goal is to help construction professionals improve quality control, detect construction errors earlier, reduce manual inspection efforts, and support better decision-making.
+## Frontend setup
 
-## Main Features
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
 
-- **BIM and LiDAR Comparison:** Compare planned building geometry with actual construction scans.
-- **Point Cloud Processing:** Process and prepare 3D point cloud data for analysis.
-- **Automatic Registration:** Align design and as-built point clouds into a common coordinate system.
-- **Deviation Detection:** Identify and measure geometric differences between the two models.
-- **Deviation Clustering:** Group detected deviations into separate regions.
-- **3D Visualization:** Display deviations using interactive, color-coded heatmaps.
-- **Inspection Reports:** Present detected deviations and their measurements in a structured report.
+Open `http://localhost:5173`. Main navigation is Dashboard, New Project, and Reports / History. Project analysis opens at `/projects/:projectId`; Settings is reached from the profile menu. Demo project metadata and report history use browser local storage. Selected upload file contents are not uploaded or persisted.
 
-## Input Data
+Email/password registration, login, Google login, and password reset use Firebase Authentication. In Firebase Console, enable Email/Password and Google under Authentication → Sign-in method, create a Web app, then copy its API key, auth domain, project ID, and app ID into the `VITE_FIREBASE_*` entries in `frontend/.env` (see `frontend/.env.example`). Add the local frontend origins (`localhost` and `127.0.0.1`, port 5173) to Firebase Authentication's authorized domains.
 
-The system uses two main data sources:
+Dashboard project totals and new-project metadata are stored per Firebase user in Cloud Firestore at `users/{uid}/projects/{projectId}`. Create a Firestore database in the same Firebase project and publish the repository's `firestore.rules` from Firebase Console → Firestore Database → Rules. Existing demo projects remain illustrative. Scan, deviation, and conformance totals only include real project records marked completed; the current point-cloud analysis flow is a demo and does not create measured scan results.
 
-| Input | Description |
-|---|---|
-| BIM Model | A 3D representation of the planned building design. |
-| LiDAR Point Cloud | A 3D scan representing the actual constructed building. |
+The FastAPI API verifies every Firebase ID token with Firebase Admin before creating or resolving the local user and issuing a SiteTwin session. It loads `backend/sitetwinai-firebase.json` automatically when present; alternatively use `FIREBASE_SERVICE_ACCOUNT_FILE`, `FIREBASE_SERVICE_ACCOUNT_JSON`, or Application Default Credentials. The credential must belong to the same Firebase project as the frontend. Install backend dependencies with `python -m pip install -r backend/requirements.txt`. The service-account file is ignored by Git; do not commit credentials. Set a unique `AUTH_SESSION_SECRET` before deployment.
+During local development, Vite proxies `/api` to `VITE_API_BASE_URL` (default `http://127.0.0.1:8001`) so browser requests do not require cross-origin CORS handling. Restart Vite after changing its environment settings, and run the FastAPI server separately as described below.
 
-Since BIM models and point clouds use different representations, BIM geometry must be converted into a point cloud before comparison.
+## Frontend validation
 
-The initial version focuses on LiDAR data. Camera-based input may be considered as a future extension.
+```powershell
+Set-Location frontend
+npm run build
+npm run lint
+npm test
+```
 
-## Algorithms and Methods
+## Backend setup
 
-| Algorithm / Method | Purpose |
-|---|---|
-| Voxel Downsampling | Reduce point cloud density while preserving geometric structure. |
-| Statistical Outlier Removal | Remove noisy and isolated points. |
-| FPFH | Extract geometric features for point cloud matching. |
-| RANSAC | Estimate initial alignment between point clouds. |
-| ICP | Refine point cloud registration. |
-| KD-Tree | Efficient nearest-neighbor search. |
-| Distance Computation | Measure geometric deviations. |
-| DBSCAN | Group detected deviations into spatial clusters. |
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r backend/requirements.txt
+python -m uvicorn app.main:app --reload --app-dir backend --port 8001
+```
 
-## Technologies
+Open `http://127.0.0.1:8001/api/health` and `http://127.0.0.1:8001/docs`.
+The backend defaults to the two local Vite origins. To override them in PowerShell, set `$env:ALLOWED_ORIGINS` to a comma-separated list before starting Uvicorn.
 
-| Technology | Purpose |
-|---|---|
-| Python | Main programming language |
-| Open3D | 3D point cloud processing and visualization |
-| NumPy | Numerical computations |
-| SciPy | Spatial data structures and geometric calculations |
-| Streamlit | Interactive web application interface |
+## Backend validation
 
-**Supported and planned data formats:**
-- IFC – BIM model format.
-- PLY – 3D point cloud format.
-- PCD – Point Cloud Data format.
+```powershell
+python -m pip install -r backend/requirements.txt
+python -m uvicorn app.main:app --app-dir backend
+```
 
-## Dataset
-
-### LivingBIM
-
-[LivingBIM Dataset – Zenodo](https://zenodo.org/records/12764203)
-
-LivingBIM is the selected dataset for the SiteTwin AI project.
-
-It provides BIM models and building scan data, making it a relevant source for comparing planned building geometry with actual construction conditions.
-
-The dataset will serve as the primary source for design and as-built data used in the system.
-
-## Expected Output
-
-The system is designed to provide an interactive inspection interface where users can:
-
-- Upload a BIM model and its corresponding LiDAR scan.
-- Configure a deviation threshold (e.g., 3 cm).
-- Run an automatic geometric comparison.
-- View the building in an interactive 3D environment.
-- Identify deviations through color-coded heatmaps.
-- Examine detected regions and their measurements.
-- Generate a summary inspection report.
-
-## Evaluation
-
-System performance will be evaluated based on:
-
-- Deviation detection accuracy.
-- Point cloud registration quality.
-- Processing time.
-- Sensitivity to noise.
-- Effects of different point cloud densities.
-- Performance of different algorithm configurations.
-
-## Future Enhancements
-
-- Support for additional BIM and point cloud formats.
-- Camera-based 3D reconstruction.
-- Automatic classification of construction deviations.
-- Advanced inspection reports and historical comparisons.
-- Support for larger and more complex construction environments.
-
-##  Project Information
-
-**Project Name:** SiteTwin AI  
-**Domain:** Point Clouds, 3D Geometry Processing, Construction Technology  
-**Course:** Point Clouds & Algorithms  
-**Programming Language:** Python  
-**Dataset:** LivingBIM
-
-
+Project and upload state is explicitly development-only and in memory. Restarting the API clears it. Files are not stored.
