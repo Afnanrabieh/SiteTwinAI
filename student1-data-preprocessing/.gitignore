@@ -1,0 +1,37 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+.DS_Store
+
+# Downloaded third-party dataset and all generated pipeline artifacts
+/data/livingbim/
+/outputs/
+
+# Local configuration and credential material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.credentials
+
+# Point clouds are generated or may contain large/private datasets.
+*.ply
+!/data/synthetic/*.ply
+*.pcd
+
+# Other common local credential locations
+.aws/
+.ssh/
+.netrc
+credentials.json
+service-account*.json
+id_rsa*
+*.p8
