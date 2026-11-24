@@ -1,0 +1,48 @@
+import { collection, doc, getDocs, setDoc } from 'firebase/firestore'
+import { db } from '../auth/firebase'
+import type { Project } from './projects'
+
+export interface FirebaseDashboardMetrics {
+  totalProjects: number
+  scansAnalyzed: number
+  deviationsFlagged: number
+  averageConformance: number | null
+}
+
+export function getFirebaseUid(userId: string): string {
+  return userId.startsWith('firebase:') ? userId.slice('firebase:'.length) : userId
+}
+
+function projectCollection(userId: string) {
+  return collection(db, 'users', getFirebaseUid(userId), 'projects')
+}
+
+export async function saveFirebaseProject(userId: string, project: Project): Promise<void> {
+  await setDoc(doc(projectCollection(userId), project.id), {
+    ...project,
+    updatedAt: new Date().toISOString(),
+    analysisIsDemo: false,
+  })
+}
+
+export async function getFirebaseDashboardMetrics(userId: string): Promise<FirebaseDashboardMetrics> {
+  const snapshot = await getDocs(projectCollection(userId))
+  const projects = snapshot.docs.map((item) => item.data())
+  const analyzed = projects.filter((project) => project.analysisIsDemo !== true && project.status === 'Completed')
+  const deviationsFlagged = analyzed.reduce((sum, project) => {
+    const count = project.deviations
+    return sum + (typeof count === 'number' && Number.isFinite(count) ? count : 0)
+  }, 0)
+  const conformanceValues = analyzed
+    .map((project) => project.conformance)
+    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
+
+  return {
+    totalProjects: projects.length,
+    scansAnalyzed: analyzed.length,
+    deviationsFlagged,
+    averageConformance: conformanceValues.length
+      ? conformanceValues.reduce((sum, value) => sum + value, 0) / conformanceValues.length
+      : null,
+  }
+}
