@@ -1,0 +1,2 @@
+student1-data-preprocessing/livingbim-delivery/*.zip filter=lfs diff=lfs merge=lfs -text
+student1-data-preprocessing/livingbim-delivery/*.ply filter=lfs diff=lfs merge=lfs -text

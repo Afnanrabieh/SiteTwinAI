@@ -1,0 +1,4407 @@
+{
+  "source_ifc": "/Users/imansha/Documents/New project/sitetwin-ai/data/livingbim/extracted/L3_C102/L3_HW_C102.ifc",
+  "source_sha256": "611dda89befd4bfe98ef5bee6ae755a9ad4ed0942755c7b84f7fce784949e549",
+  "ifc_schema": "IFC2X3",
+  "ifcopenshell_version": "0.8.5",
+  "source_length_unit": "international foot",
+  "source_unit_to_meters": 0.3048,
+  "output_unit": "m",
+  "coordinate_frame": "IFC project coordinates, element placement chains resolved; not georeferenced or scan aligned",
+  "geometry_settings": {
+    "use-world-coords": true,
+    "convert-back-units": false
+  },
+  "transformation": "IFC element-local geometry -> element placement hierarchy in project coordinates -> scale feet to metres; no scan registration",
+  "sampling": {
+    "method": "independent random barycentric surface samples weighted by triangle area per element",
+    "nominal_spacing_m": 0.03,
+    "samples_per_m2": 1111.111111111111,
+    "seed": 42,
+    "max_spacing_guaranteed": false
+  },
+  "voxel_size_m": 0.03,
+  "sor": "not applied to noiseless model surface samples",
+  "included_types": {
+    "IfcSlab": 1,
+    "IfcColumn": 3,
+    "IfcWallStandardCase": 9,
+    "IfcCovering": 5,
+    "IfcBuildingElementProxy": 9,
+    "IfcPlate": 2,
+    "IfcDoor": 1,
+    "IfcMember": 10,
+    "IfcBeam": 69
+  },
+  "included_elements": [
+    {
+      "id": 186,
+      "guid": "0Z64muANr52OUDBYuQg3q4",
+      "type": "IfcSlab",
+      "name": "Floor:Generic - 25\":4974306",
+      "triangles": 84,
+      "surface_area_m2": 133.296144203459,
+      "sample_points": 148107,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 249,
+      "guid": "0Z64muANr52OUDBYuQg3pc",
+      "type": "IfcColumn",
+      "name": "Rectangular Column:24\" x 24\":4974336",
+      "triangles": 12,
+      "surface_area_m2": 10.528164427498247,
+      "sample_points": 11698,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          534.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 283,
+      "guid": "0Z64muANr52OUDBYuQg3pd",
+      "type": "IfcColumn",
+      "name": "Rectangular Column:24\" x 24\":4974337",
+      "triangles": 12,
+      "surface_area_m2": 11.581912319999994,
+      "sample_points": 12869,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          534.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 316,
+      "guid": "0Z64muANr52OUDBYuQg3pa",
+      "type": "IfcColumn",
+      "name": "Rectangular Column:24\" x 24\":4974338",
+      "triangles": 12,
+      "surface_area_m2": 11.581912319999994,
+      "sample_points": 12869,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          534.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 348,
+      "guid": "2c77yvrWH4aPVnzMSE7H5Z",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:B12 - Interior - 4 7/8\" Partition (not rated):4999607",
+      "triangles": 12,
+      "surface_area_m2": 31.63678294682624,
+      "sample_points": 35152,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          39.00520833333309
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          90.4238694913658
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 401,
+      "guid": "2c77yvrWH4aPVnzMSE7HBg",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:B22 - Interior - 7 1/4\" Partition (not rated):4999742",
+      "triangles": 12,
+      "surface_area_m2": 53.363751361101485,
+      "sample_points": 59294,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          39.249999999999645
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          69.89261949145198
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 470,
+      "guid": "2Jkr2pw916I8iDgawPtgDl",
+      "type": "IfcCovering",
+      "name": "Compound Ceiling:5/8\" GWB on Mtl. Stud:5116065",
+      "triangles": 60,
+      "surface_area_m2": 11.983240059246796,
+      "sample_points": 13315,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 525,
+      "guid": "1bmFiwbRLFMhWIw957UzJ8",
+      "type": "IfcCovering",
+      "name": "Compound Ceiling:5/8\" GWB on Mtl. Stud:5367202",
+      "triangles": 64,
+      "surface_area_m2": 28.783732754429376,
+      "sample_points": 31982,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 557,
+      "guid": "1bmFiwbRLFMhWIw957UzJ3",
+      "type": "IfcCovering",
+      "name": "Compound Ceiling:2' x 2' ACT System:5367209",
+      "triangles": 12,
+      "surface_area_m2": 52.16215374028756,
+      "sample_points": 57958,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 610,
+      "guid": "22seUy4VL7wf$maOeiLrKt",
+      "type": "IfcCovering",
+      "name": "Compound Ceiling:5/8\" GWB on Mtl. Stud:5394515",
+      "triangles": 20,
+      "surface_area_m2": 19.31317955123251,
+      "sample_points": 21460,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 655,
+      "guid": "0iIQNljebDvOxK$cJcXRdA",
+      "type": "IfcBuildingElementProxy",
+      "name": "WT-1:WT-1:5601321",
+      "triangles": 12,
+      "surface_area_m2": 1.058768043750098,
+      "sample_points": 1177,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          42.333333333331574
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          95.37178615803273
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 690,
+      "guid": "0iIQNljebDvOxK$cJcXRd9",
+      "type": "IfcBuildingElementProxy",
+      "name": "WT-1:WT-1:5601322",
+      "triangles": 12,
+      "surface_area_m2": 0.9116715637500936,
+      "sample_points": 1013,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          34.16666666666586
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          95.37178615803278
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 724,
+      "guid": "0iIQNljebDvOxK$cJcXRd8",
+      "type": "IfcBuildingElementProxy",
+      "name": "WT-1:WT-1:5601323",
+      "triangles": 12,
+      "surface_area_m2": 1.3529610037486393,
+      "sample_points": 1504,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          23.16666666667092
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          95.37178615803279
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 746,
+      "guid": "0iIQNljebDvOxK$cJcXRdE",
+      "type": "IfcBuildingElementProxy",
+      "name": "WT-1:WT-1:5601325",
+      "triangles": 12,
+      "surface_area_m2": 0.9116715637500865,
+      "sample_points": 1013,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          19.052083333342562
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          75.42386949136595
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 778,
+      "guid": "0iIQNljebDvOxK$cJcXRdD",
+      "type": "IfcBuildingElementProxy",
+      "name": "WT-1:WT-1:5601326",
+      "triangles": 12,
+      "surface_area_m2": 0.6910268437501812,
+      "sample_points": 768,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          19.052083333342573
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          84.84053615803188
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 812,
+      "guid": "0iIQNljebDvOxK$cJcXRdC",
+      "type": "IfcBuildingElementProxy",
+      "name": "WT-1:WT-1:5601327",
+      "triangles": 12,
+      "surface_area_m2": 0.8304620487500024,
+      "sample_points": 923,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          19.05208333334257
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          92.6478278246991
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 891,
+      "guid": "39JbY3TljAhO_NgZ83mBlq",
+      "type": "IfcBuildingElementProxy",
+      "name": "06 - ELEC PANEL COVER:06 - ELEC PANEL COVER:5696577",
+      "triangles": 88,
+      "surface_area_m2": 9.569013120000083,
+      "sample_points": 10633,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          23.28645833334257
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          69.89261949145204
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 914,
+      "guid": "39JbY3TljAhO_NgZ83mBHu",
+      "type": "IfcBuildingElementProxy",
+      "name": "06 - ELEC PANEL COVER:06 - ELEC PANEL COVER:5696578",
+      "triangles": 88,
+      "surface_area_m2": 9.569013120000083,
+      "sample_points": 10633,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          28.19270833334257
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          69.89261949145202
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 963,
+      "guid": "1$5RSZJdn8S9qveH9capDm",
+      "type": "IfcPlate",
+      "name": "System Panel:Glazed:5982090",
+      "triangles": 12,
+      "surface_area_m2": 4.526442559844939,
+      "sample_points": 5030,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          39.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          76.99678615807497
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.7083333333334
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1046,
+      "guid": "1$5RSZJdn8S9qveH9capmn",
+      "type": "IfcDoor",
+      "name": "door single glass frame:AL/GL WIDESTILE INTERIOR - TYPE 18:5982411",
+      "triangles": 80,
+      "surface_area_m2": 9.301916879999792,
+      "sample_points": 10336,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          39.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          74.06970282478478
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1075,
+      "guid": "13hj8gDIP8xA_e2tdhckDC",
+      "type": "IfcPlate",
+      "name": "System Panel:Glazed:6785032",
+      "triangles": 12,
+      "surface_area_m2": 0.9535464799999869,
+      "sample_points": 1060,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          39.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          74.06970282478478
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          592.7083333333334
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1101,
+      "guid": "1$5RSZJdn8S9qveH9capmB",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:5982449",
+      "triangles": 12,
+      "surface_area_m2": 0.9572561499999784,
+      "sample_points": 1064,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          72.36136949145146
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1127,
+      "guid": "1$5RSZJdn8S9qveH9capmE",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:5982452",
+      "triangles": 12,
+      "surface_area_m2": 0.9572561499999892,
+      "sample_points": 1064,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          75.67386949145146
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1153,
+      "guid": "1$5RSZJdn8S9qveH9capm2",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:5982456",
+      "triangles": 12,
+      "surface_area_m2": 0.2362898500000108,
+      "sample_points": 263,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          78.42386949136514
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          594.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1179,
+      "guid": "1$5RSZJdn8S9qveH9capm1",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:5982459",
+      "triangles": 12,
+      "surface_area_m2": 0.29919294998993257,
+      "sample_points": 333,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          75.77803615811813
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          594.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1205,
+      "guid": "1$5RSZJdn8S9qveH9capm6",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:5982460",
+      "triangles": 12,
+      "surface_area_m2": 0.36451539999995014,
+      "sample_points": 406,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          72.56970282478478
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          594.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1231,
+      "guid": "1$5RSZJdn8S9qveH9capt$",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:5982469",
+      "triangles": 12,
+      "surface_area_m2": 0.29919294998993257,
+      "sample_points": 333,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          78.21553615803181
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1257,
+      "guid": "13hj8gDIP8xA_e2tdhckD6",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:6785033",
+      "triangles": 12,
+      "surface_area_m2": 0.23628984999998914,
+      "sample_points": 263,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          72.36136949145146
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          592.6041666666666
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1283,
+      "guid": "13hj8gDIP8xA_e2tdhckD7",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:6785034",
+      "triangles": 12,
+      "surface_area_m2": 0.23628984999998914,
+      "sample_points": 263,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          75.67386949145146
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          592.6041666666666
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1309,
+      "guid": "13hj8gDIP8xA_e2tdhckD0",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:6785035",
+      "triangles": 12,
+      "surface_area_m2": 0.9572561499999784,
+      "sample_points": 1064,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          78.42386949136514
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          592.6041666666666
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1335,
+      "guid": "13hj8gDIP8xA_e2tdhckDc",
+      "type": "IfcMember",
+      "name": "Rectangular Mullion:2.5\" x 5\" Rectangular:6785045",
+      "triangles": 12,
+      "surface_area_m2": 0.36451539999995014,
+      "sample_points": 406,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          39.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          72.56970282478478
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          592.6041666666666
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1473,
+      "guid": "1$5RSZJdn8S9qveH9capDJ",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:B12 - Interior - 4 7/8\" Partition (not rated):5982121",
+      "triangles": 12,
+      "surface_area_m2": 6.536807205074745,
+      "sample_points": 7264,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          39.046874999999645
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          72.36136949145146
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1499,
+      "guid": "0$dFyknm933fILH$dUXM1d",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:E00 - Interior - Furring 4 1/4\":6334885",
+      "triangles": 12,
+      "surface_area_m2": 5.83494800749993,
+      "sample_points": 6484,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          38.843749999999645
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          72.18428615811811
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1535,
+      "guid": "0$dFyknm933fILH$dUXN_l",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:E00 - Interior - Furring 4 1/4\":6334886",
+      "triangles": 12,
+      "surface_area_m2": 4.9502320349987405,
+      "sample_points": 5501,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          36.82291666666633
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          70.19470282478534
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1561,
+      "guid": "32IwBjs6zDgwaMppiDSnnu",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:B12 - Interior - 4 7/8\" Partition (not rated):6406980",
+      "triangles": 12,
+      "surface_area_m2": 2.9472979623474393,
+      "sample_points": 3275,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          38.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          91.5905361580326
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1587,
+      "guid": "32IwBjs6zDgwaMppiDSnnv",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:B12 - Interior - 4 7/8\" Partition (not rated):6406981",
+      "triangles": 12,
+      "surface_area_m2": 4.6091077969454,
+      "sample_points": 5122,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          37.79687499999921
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          90.62699449136589
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1613,
+      "guid": "32IwBjs6zDgwaMppiDSnnS",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:B12 - Interior - 4 7/8\" Partition (not rated):6407008",
+      "triangles": 12,
+      "surface_area_m2": 4.198963376250635,
+      "sample_points": 4666,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          38.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          93.59053615803235
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1652,
+      "guid": "1UJd3sfw16heyK3V1nc$1Y",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408198",
+      "triangles": 12,
+      "surface_area_m2": 0.16322633952830834,
+      "sample_points": 182,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          54.60629134082893
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1701,
+      "guid": "1UJd3sfw16heyK3V1nc$1i",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408200",
+      "triangles": 12,
+      "surface_area_m2": 0.18645209952830386,
+      "sample_points": 208,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          54.37058908043343
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1736,
+      "guid": "1UJd3sfw16heyK3V1nc$1k",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408202",
+      "triangles": 12,
+      "surface_area_m2": 0.20967785952830312,
+      "sample_points": 233,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          54.134886820037906
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1771,
+      "guid": "1UJd3sfw16heyK3V1nc$1e",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408204",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820689,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          53.899184559642386
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1806,
+      "guid": "1UJd3sfw16heyK3V1nc$1g",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408206",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248204442,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          53.66348229924688
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1841,
+      "guid": "1UJd3sfw16heyK3V1nc$1q",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408208",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205174,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          53.42778003885136
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1876,
+      "guid": "1UJd3sfw16heyK3V1nc$1s",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408210",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205463,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          53.192077778455854
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1911,
+      "guid": "1UJd3sfw16heyK3V1nc$1m",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408212",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205635,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          52.95637551806033
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1946,
+      "guid": "1UJd3sfw16heyK3V1nc$1o",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408214",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820532,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          52.72067325766483
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 1981,
+      "guid": "1UJd3sfw16heyK3V1nc$1y",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408216",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248204853,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          52.4849709972693
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2016,
+      "guid": "1UJd3sfw16heyK3V1nc$1_",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408218",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205857,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          52.2492687368738
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2051,
+      "guid": "1UJd3sfw16heyK3V1nc$1u",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408220",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205619,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          52.013566476478275
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2086,
+      "guid": "1UJd3sfw16heyK3V1nc$1w",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408222",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205916,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          51.77786421608276
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2121,
+      "guid": "1UJd3sfw16heyK3V1nc$14",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408224",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820547,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          51.54216195568725
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2156,
+      "guid": "1UJd3sfw16heyK3V1nc$01",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408293",
+      "triangles": 12,
+      "surface_area_m2": 0.023871779528309777,
+      "sample_points": 27,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          56.02050490320203
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2191,
+      "guid": "1UJd3sfw16heyK3V1nc$03",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408295",
+      "triangles": 12,
+      "surface_area_m2": 0.04709753952830845,
+      "sample_points": 53,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          55.784802642806525
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803285
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2226,
+      "guid": "1UJd3sfw16heyK3V1nc$0D",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408297",
+      "triangles": 12,
+      "surface_area_m2": 0.07032329952830944,
+      "sample_points": 79,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          55.549100382410984
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2261,
+      "guid": "1UJd3sfw16heyK3V1nc$0F",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408299",
+      "triangles": 12,
+      "surface_area_m2": 0.09354905952830894,
+      "sample_points": 104,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          55.313398122015485
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2296,
+      "guid": "1UJd3sfw16heyK3V1nc$09",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408301",
+      "triangles": 12,
+      "surface_area_m2": 0.11677481952830994,
+      "sample_points": 130,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          55.07769586161996
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2331,
+      "guid": "1UJd3sfw16heyK3V1nc$0B",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":6408303",
+      "triangles": 12,
+      "surface_area_m2": 0.1400005795283056,
+      "sample_points": 156,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          54.84199360122446
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803283
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2358,
+      "guid": "1UJd3sfw16heyK3V1nc_fJ",
+      "type": "IfcCovering",
+      "name": "Compound Ceiling:2' x 4' ACT System:6410807",
+      "triangles": 12,
+      "surface_area_m2": 1.2612510532876546,
+      "sample_points": 1402,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.7916666666662504
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2430,
+      "guid": "0o4jkOPdb1Yfxv0QLFPFzE",
+      "type": "IfcBuildingElementProxy",
+      "name": "Fire Extinguisher Cabinet _ semi-recessed - no glass:9 1/2 x 4 1/2 x 24\":6603725",
+      "triangles": 44,
+      "surface_area_m2": 0.6670954400000284,
+      "sample_points": 742,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          31.275677710852598
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          69.89261949145201
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          583.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2474,
+      "guid": "3NyHWZ4JfD6B0i__x4ER0b",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243176",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248206365,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          51.30645969529173
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2509,
+      "guid": "3NyHWZ4JfD6B0i__x4ER0h",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243178",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820575,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          51.070757434896215
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2544,
+      "guid": "3NyHWZ4JfD6B0i__x4ER0f",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243180",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248206487,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          50.83505517450072
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2579,
+      "guid": "3NyHWZ4JfD6B0i__x4ER0l",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243182",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820533,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          50.5993529141052
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2614,
+      "guid": "3NyHWZ4JfD6B0i__x4ER0j",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243184",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205508,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          50.36365065370967
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2649,
+      "guid": "3NyHWZ4JfD6B0i__x4ER0p",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243186",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248204553,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          50.12794839331417
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2684,
+      "guid": "3NyHWZ4JfD6B0i__x4ER0n",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243188",
+      "triangles": 12,
+      "surface_area_m2": 0.210652092482057,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          49.89224613291863
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803285
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2719,
+      "guid": "3NyHWZ4JfD6B0i__x4EQvE",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243616",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205238,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          49.65654387252313
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803285
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2754,
+      "guid": "3NyHWZ4JfD6B0i__x4EQvC",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243618",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248206804,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          49.4208416121276
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2789,
+      "guid": "3NyHWZ4JfD6B0i__x4EQvI",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243620",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820552,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          49.185139351732104
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2824,
+      "guid": "3NyHWZ4JfD6B0i__x4EQvG",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243622",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205133,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          48.94943709133659
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2859,
+      "guid": "3NyHWZ4JfD6B0i__x4EQvM",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7243624",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820565,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          48.71373483094105
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2894,
+      "guid": "285UhRmwf23wGYc1ykKjEa",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397635",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820551,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          48.47803257054555
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2929,
+      "guid": "285UhRmwf23wGYc1ykKjEY",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397637",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205766,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          48.24233031015004
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2964,
+      "guid": "285UhRmwf23wGYc1ykKjEW",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397639",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248204814,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          48.00662804975454
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 2999,
+      "guid": "285UhRmwf23wGYc1ykKjEk",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397641",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820513,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          47.770925789359005
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3034,
+      "guid": "285UhRmwf23wGYc1ykKjEi",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397643",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205813,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          47.535223528963485
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3069,
+      "guid": "285UhRmwf23wGYc1ykKjEg",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397645",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205385,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          47.29952126856797
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3104,
+      "guid": "285UhRmwf23wGYc1ykKjEe",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397647",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205477,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          47.063819008172466
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3139,
+      "guid": "285UhRmwf23wGYc1ykKjEs",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397649",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205768,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          46.82811674777695
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3174,
+      "guid": "285UhRmwf23wGYc1ykKjEq",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397651",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205227,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          46.59241448738145
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3209,
+      "guid": "285UhRmwf23wGYc1ykKjEo",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397653",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205383,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          46.35671222698591
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3244,
+      "guid": "285UhRmwf23wGYc1ykKjEm",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397655",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820511,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          46.12100996659041
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3279,
+      "guid": "285UhRmwf23wGYc1ykKjE_",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397657",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820575,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          45.88530770619489
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3314,
+      "guid": "285UhRmwf23wGYc1ykKjEy",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397659",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820538,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          45.649605445799395
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3349,
+      "guid": "285UhRmwf23wGYc1ykKjEw",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397661",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820529,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          45.41390318540386
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3384,
+      "guid": "285UhRmwf23wGYc1ykKjEu",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397663",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205524,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          45.17820092500834
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3419,
+      "guid": "285UhRmwf23wGYc1ykKjE6",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397665",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205152,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          44.942498664612835
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3454,
+      "guid": "285UhRmwf23wGYc1ykKjE4",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397667",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205818,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          44.706796404217314
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3489,
+      "guid": "285UhRmwf23wGYc1ykKjE2",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397669",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248204947,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          44.4710941438218
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3524,
+      "guid": "285UhRmwf23wGYc1ykKjE0",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397671",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248204964,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          44.23539188342629
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3559,
+      "guid": "285UhRmwf23wGYc1ykKjEE",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397673",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248204972,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          43.99968962303076
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3594,
+      "guid": "285UhRmwf23wGYc1ykKjEC",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397675",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205324,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          43.76398736263526
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3629,
+      "guid": "285UhRmwf23wGYc1ykKjEA",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397677",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205488,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          43.528285102239735
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3664,
+      "guid": "285UhRmwf23wGYc1ykKjE8",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397679",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205072,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          43.292582841844215
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803286
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3699,
+      "guid": "285UhRmwf23wGYc1ykKjEM",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397681",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820539,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          43.05688058144871
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3734,
+      "guid": "285UhRmwf23wGYc1ykKjEK",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397683",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205496,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          42.8211783210532
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3769,
+      "guid": "285UhRmwf23wGYc1ykKjEI",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397685",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205488,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          42.58547606065768
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803288
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3804,
+      "guid": "285UhRmwf23wGYc1ykKjEG",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397687",
+      "triangles": 12,
+      "surface_area_m2": 0.2106520924820569,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          42.34977380026217
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3839,
+      "guid": "285UhRmwf23wGYc1ykKjEU",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397689",
+      "triangles": 12,
+      "surface_area_m2": 0.21065209248205272,
+      "sample_points": 235,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          42.11407153986664
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3874,
+      "guid": "285UhRmwf23wGYc1ykKjES",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397691",
+      "triangles": 16,
+      "surface_area_m2": 0.2088324780212975,
+      "sample_points": 233,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          41.878369279471144
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3902,
+      "guid": "285UhRmwf23wGYc1ykKjEQ",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397693",
+      "triangles": 12,
+      "surface_area_m2": 0.1860239238560393,
+      "sample_points": 207,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865481,
+          0.7071067811865469,
+          0.0,
+          41.64266701907571
+        ],
+        [
+          -0.7071067811865468,
+          -0.7071067811865482,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3930,
+      "guid": "285UhRmwf23wGYc1ykKjEO",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397695",
+      "triangles": 12,
+      "surface_area_m2": 0.162798163856044,
+      "sample_points": 181,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          41.40696475868012
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3958,
+      "guid": "285UhRmwf23wGYc1ykKjFc",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397697",
+      "triangles": 12,
+      "surface_area_m2": 0.13957240385603104,
+      "sample_points": 156,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          41.1712624982846
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 3986,
+      "guid": "285UhRmwf23wGYc1ykKjFa",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397699",
+      "triangles": 12,
+      "surface_area_m2": 0.11634664385602708,
+      "sample_points": 130,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          40.93556023788907
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 4014,
+      "guid": "285UhRmwf23wGYc1ykKjFY",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397701",
+      "triangles": 12,
+      "surface_area_m2": 0.09312088385602779,
+      "sample_points": 104,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          40.69985797749356
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.84053615803289
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 4042,
+      "guid": "285UhRmwf23wGYc1ykKjFW",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397703",
+      "triangles": 12,
+      "surface_area_m2": 0.06989512385602292,
+      "sample_points": 78,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          40.46415571709805
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.8405361580329
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 4070,
+      "guid": "285UhRmwf23wGYc1ykKjFk",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397705",
+      "triangles": 12,
+      "surface_area_m2": 0.04666936385601801,
+      "sample_points": 52,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          40.228453456702525
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.8405361580329
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 4098,
+      "guid": "285UhRmwf23wGYc1ykKjFi",
+      "type": "IfcBeam",
+      "name": "SFRM-DIM-LUMBER:3/4\" x 3 3/4\":7397707",
+      "triangles": 12,
+      "surface_area_m2": 0.023443603856012067,
+      "sample_points": 27,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          -0.7071067811865476,
+          0.7071067811865476,
+          0.0,
+          39.992751196307026
+        ],
+        [
+          -0.7071067811865476,
+          -0.7071067811865476,
+          0.0,
+          92.8405361580329
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          584.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 4124,
+      "guid": "0Dpo9XRSX1vBoVvT6lNB7W",
+      "type": "IfcWallStandardCase",
+      "name": "Basic Wall:B12 - Interior - 4 7/8\" Partition (not rated):9641234",
+      "triangles": 12,
+      "surface_area_m2": 4.461746455242757,
+      "sample_points": 4958,
+      "local_placement_chain_resolved_ifc_feet": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          39.005208333333066
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          78.42386949136514
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          594.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "excluded_elements": [
+    {
+      "id": 931,
+      "guid": "1$5RSZJdn8S9qveH9capD$",
+      "type": "IfcCurtainWall",
+      "reason": "no representation",
+      "aggregate_children": [
+        {
+          "id": 963,
+          "guid": "1$5RSZJdn8S9qveH9capDm",
+          "type": "IfcPlate",
+          "included": true
+        },
+        {
+          "id": 1046,
+          "guid": "1$5RSZJdn8S9qveH9capmn",
+          "type": "IfcDoor",
+          "included": true
+        },
+        {
+          "id": 1075,
+          "guid": "13hj8gDIP8xA_e2tdhckDC",
+          "type": "IfcPlate",
+          "included": true
+        },
+        {
+          "id": 1101,
+          "guid": "1$5RSZJdn8S9qveH9capmB",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1127,
+          "guid": "1$5RSZJdn8S9qveH9capmE",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1153,
+          "guid": "1$5RSZJdn8S9qveH9capm2",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1179,
+          "guid": "1$5RSZJdn8S9qveH9capm1",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1205,
+          "guid": "1$5RSZJdn8S9qveH9capm6",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1231,
+          "guid": "1$5RSZJdn8S9qveH9capt$",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1257,
+          "guid": "13hj8gDIP8xA_e2tdhckD6",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1283,
+          "guid": "13hj8gDIP8xA_e2tdhckD7",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1309,
+          "guid": "13hj8gDIP8xA_e2tdhckD0",
+          "type": "IfcMember",
+          "included": true
+        },
+        {
+          "id": 1335,
+          "guid": "13hj8gDIP8xA_e2tdhckDc",
+          "type": "IfcMember",
+          "included": true
+        }
+      ]
+    },
+    {
+      "id": 4138,
+      "guid": "1UJd3sfw16heyK3V1nc$_P",
+      "type": "IfcElementAssembly",
+      "reason": "no representation",
+      "aggregate_children": [
+        {
+          "id": 1652,
+          "guid": "1UJd3sfw16heyK3V1nc$1Y",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1701,
+          "guid": "1UJd3sfw16heyK3V1nc$1i",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1736,
+          "guid": "1UJd3sfw16heyK3V1nc$1k",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1771,
+          "guid": "1UJd3sfw16heyK3V1nc$1e",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1806,
+          "guid": "1UJd3sfw16heyK3V1nc$1g",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1841,
+          "guid": "1UJd3sfw16heyK3V1nc$1q",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1876,
+          "guid": "1UJd3sfw16heyK3V1nc$1s",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1911,
+          "guid": "1UJd3sfw16heyK3V1nc$1m",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1946,
+          "guid": "1UJd3sfw16heyK3V1nc$1o",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 1981,
+          "guid": "1UJd3sfw16heyK3V1nc$1y",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2016,
+          "guid": "1UJd3sfw16heyK3V1nc$1_",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2051,
+          "guid": "1UJd3sfw16heyK3V1nc$1u",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2086,
+          "guid": "1UJd3sfw16heyK3V1nc$1w",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2121,
+          "guid": "1UJd3sfw16heyK3V1nc$14",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2156,
+          "guid": "1UJd3sfw16heyK3V1nc$01",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2191,
+          "guid": "1UJd3sfw16heyK3V1nc$03",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2226,
+          "guid": "1UJd3sfw16heyK3V1nc$0D",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2261,
+          "guid": "1UJd3sfw16heyK3V1nc$0F",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2296,
+          "guid": "1UJd3sfw16heyK3V1nc$09",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2331,
+          "guid": "1UJd3sfw16heyK3V1nc$0B",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2474,
+          "guid": "3NyHWZ4JfD6B0i__x4ER0b",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2509,
+          "guid": "3NyHWZ4JfD6B0i__x4ER0h",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2544,
+          "guid": "3NyHWZ4JfD6B0i__x4ER0f",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2579,
+          "guid": "3NyHWZ4JfD6B0i__x4ER0l",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2614,
+          "guid": "3NyHWZ4JfD6B0i__x4ER0j",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2649,
+          "guid": "3NyHWZ4JfD6B0i__x4ER0p",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2684,
+          "guid": "3NyHWZ4JfD6B0i__x4ER0n",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2719,
+          "guid": "3NyHWZ4JfD6B0i__x4EQvE",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2754,
+          "guid": "3NyHWZ4JfD6B0i__x4EQvC",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2789,
+          "guid": "3NyHWZ4JfD6B0i__x4EQvI",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2824,
+          "guid": "3NyHWZ4JfD6B0i__x4EQvG",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2859,
+          "guid": "3NyHWZ4JfD6B0i__x4EQvM",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2894,
+          "guid": "285UhRmwf23wGYc1ykKjEa",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2929,
+          "guid": "285UhRmwf23wGYc1ykKjEY",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2964,
+          "guid": "285UhRmwf23wGYc1ykKjEW",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 2999,
+          "guid": "285UhRmwf23wGYc1ykKjEk",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3034,
+          "guid": "285UhRmwf23wGYc1ykKjEi",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3069,
+          "guid": "285UhRmwf23wGYc1ykKjEg",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3104,
+          "guid": "285UhRmwf23wGYc1ykKjEe",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3139,
+          "guid": "285UhRmwf23wGYc1ykKjEs",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3174,
+          "guid": "285UhRmwf23wGYc1ykKjEq",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3209,
+          "guid": "285UhRmwf23wGYc1ykKjEo",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3244,
+          "guid": "285UhRmwf23wGYc1ykKjEm",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3279,
+          "guid": "285UhRmwf23wGYc1ykKjE_",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3314,
+          "guid": "285UhRmwf23wGYc1ykKjEy",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3349,
+          "guid": "285UhRmwf23wGYc1ykKjEw",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3384,
+          "guid": "285UhRmwf23wGYc1ykKjEu",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3419,
+          "guid": "285UhRmwf23wGYc1ykKjE6",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3454,
+          "guid": "285UhRmwf23wGYc1ykKjE4",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3489,
+          "guid": "285UhRmwf23wGYc1ykKjE2",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3524,
+          "guid": "285UhRmwf23wGYc1ykKjE0",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3559,
+          "guid": "285UhRmwf23wGYc1ykKjEE",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3594,
+          "guid": "285UhRmwf23wGYc1ykKjEC",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3629,
+          "guid": "285UhRmwf23wGYc1ykKjEA",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3664,
+          "guid": "285UhRmwf23wGYc1ykKjE8",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3699,
+          "guid": "285UhRmwf23wGYc1ykKjEM",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3734,
+          "guid": "285UhRmwf23wGYc1ykKjEK",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3769,
+          "guid": "285UhRmwf23wGYc1ykKjEI",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3804,
+          "guid": "285UhRmwf23wGYc1ykKjEG",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3839,
+          "guid": "285UhRmwf23wGYc1ykKjEU",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3874,
+          "guid": "285UhRmwf23wGYc1ykKjES",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3902,
+          "guid": "285UhRmwf23wGYc1ykKjEQ",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3930,
+          "guid": "285UhRmwf23wGYc1ykKjEO",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3958,
+          "guid": "285UhRmwf23wGYc1ykKjFc",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 3986,
+          "guid": "285UhRmwf23wGYc1ykKjFa",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 4014,
+          "guid": "285UhRmwf23wGYc1ykKjFY",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 4042,
+          "guid": "285UhRmwf23wGYc1ykKjFW",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 4070,
+          "guid": "285UhRmwf23wGYc1ykKjFk",
+          "type": "IfcBeam",
+          "included": true
+        },
+        {
+          "id": 4098,
+          "guid": "285UhRmwf23wGYc1ykKjFi",
+          "type": "IfcBeam",
+          "included": true
+        }
+      ]
+    }
+  ],
+  "conversion_failures": [],
+  "raw_file": "/Users/imansha/Documents/New project/sitetwin-ai/outputs/livingbim/design/design_sampled.ply",
+  "raw_points": 507992,
+  "raw_bounds_m": {
+    "min": [
+      5.6261000000026975,
+      20.937205703862944,
+      177.61088329085027
+    ],
+    "max": [
+      13.969999999999455,
+      29.301095420968505,
+      182.60060000000004
+    ],
+    "dimensions": [
+      8.343899999996758,
+      8.363889717105561,
+      4.989716709149775
+    ]
+  },
+  "processed_file": "/Users/imansha/Documents/New project/sitetwin-ai/outputs/livingbim/design/design_processed.ply",
+  "processed_points": 300666,
+  "processed_bounds_m": {
+    "min": [
+      5.6261000000026975,
+      20.937205703862944,
+      177.61088329085024
+    ],
+    "max": [
+      13.969999999999455,
+      29.301095420968505,
+      182.60060000000007
+    ],
+    "dimensions": [
+      8.343899999996758,
+      8.363889717105561,
+      4.989716709149832
+    ]
+  },
+  "elapsed_seconds": 0.6439378749928437,
+  "warnings": [
+    "PLY does not preserve IFC semantic or spatial hierarchy; use the original IFC and element manifest.",
+    "Overlapping faces, internal surfaces, and representation fidelity can affect sampling; nominal spacing is not a guaranteed maximum gap.",
+    "Do not assume IFC and scan coordinates or units are compatible."
+  ]
+}

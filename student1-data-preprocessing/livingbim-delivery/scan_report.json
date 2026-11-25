@@ -1,0 +1,117 @@
+{
+  "dataset": "LivingBIM L3_C102",
+  "source": "/Users/imansha/Documents/New project/sitetwin-ai/data/livingbim/extracted/L3_C102/L3_C102.pts",
+  "input_format": "PTS: count header, XYZ intensity RGB",
+  "source_sha256": "d4e329e298a832b19ae925f111d7dbd302dc9158ab55d3e8e65ad054bbca45fe",
+  "coordinate_unit": "unknown; native coordinates preserved",
+  "crs": "unknown",
+  "transform_input_to_output": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "alignment": "not performed",
+  "original_points": 32446855,
+  "bounds_before_native": {
+    "min": [
+      0.934,
+      -1.078,
+      -3.518
+    ],
+    "max": [
+      7.197,
+      6.841,
+      2.662
+    ],
+    "dimensions": [
+      6.263,
+      7.9190000000000005,
+      6.18
+    ]
+  },
+  "validation_and_sampling_seconds": 10.057072875002632,
+  "voxel_both_sizes_seconds": 21.680218207999133,
+  "total_seconds": 33.349680082988925,
+  "peak_process_rss_bytes": 660963328,
+  "cases": [
+    {
+      "voxel_size_native": 0.01,
+      "sor_applied": false,
+      "nb_neighbors": null,
+      "std_ratio": null,
+      "original_points": 32446855,
+      "downsampled_points": 2608774,
+      "final_points": 2608774,
+      "downsampling_reduction_percent": 91.95985558538725,
+      "outliers_removed": 0,
+      "outlier_removal_percent": 0.0,
+      "total_reduction_percent": 91.95985558538725,
+      "bounds_after_voxel_native": {
+        "min": [
+          0.934,
+          -1.078,
+          -3.518
+        ],
+        "max": [
+          7.197,
+          6.841,
+          2.6591428571428573
+        ],
+        "dimensions": [
+          6.263,
+          7.9190000000000005,
+          6.177142857142857
+        ]
+      },
+      "bounds_after_native": {
+        "min": [
+          0.934,
+          -1.078,
+          -3.518
+        ],
+        "max": [
+          7.197,
+          6.841,
+          2.6591428571428573
+        ],
+        "dimensions": [
+          6.263,
+          7.9190000000000005,
+          6.177142857142857
+        ]
+      },
+      "voxel_aggregation_seconds": 12.360639710968826,
+      "sor_seconds": 6.660120561718941e-07,
+      "save_seconds": 0.17989875000785105,
+      "output_file": "/Users/imansha/Documents/New project/sitetwin-ai/outputs/livingbim/handoff_scan/processed_voxel_0.01.ply"
+    }
+  ],
+  "warnings": [
+    "Scan coordinate units and coordinate reference system are unverified; no unit conversion was applied.",
+    "Columns 4-7 are interpreted as intensity and RGB following the common PTS convention; publisher field metadata was not found.",
+    "PTS intensity is validated but not preserved in legacy Open3D output; original source is retained.",
+    "Voxel centroids and colors use streaming NumPy aggregation with Open3D-compatible grid origin; SOR, when enabled, uses Open3D.",
+    "Before preview is a deterministic subset, while all input points are processed."
+  ]
+}
