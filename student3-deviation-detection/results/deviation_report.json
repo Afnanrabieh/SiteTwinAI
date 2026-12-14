@@ -1,0 +1,793 @@
+{
+  "summary": {
+    "scan_points_analyzed": 577887,
+    "design_points": 286550,
+    "threshold_m": 0.05,
+    "within_tolerance_pct": 89.56283840958527,
+    "mean_abs_deviation_m": 0.29019975747047194,
+    "median_abs_deviation_m": 0.03150505221015944,
+    "p95_abs_deviation_m": 1.0958045326081987,
+    "deviating_regions": 30,
+    "not_observed_regions": 8,
+    "scan_points_object_pct": 34.806977834767004,
+    "object_regions": 5,
+    "design_points_in_scanned_area": 166316,
+    "design_points_not_observed_pct": 32.39014887322927
+  },
+  "regions": [
+    {
+      "type": "object_not_in_design",
+      "points": 129460,
+      "centroid": [
+        7.238,
+        24.821,
+        179.433
+      ],
+      "size_xyz_m": [
+        4.856,
+        5.935,
+        3.063
+      ],
+      "mean_deviation_m": 0.7559384335371773,
+      "max_abs_deviation_m": 1.6008058174022701,
+      "severity": "object",
+      "id": 1
+    },
+    {
+      "type": "object_not_in_design",
+      "points": 68125,
+      "centroid": [
+        8.853,
+        29.114,
+        180.185
+      ],
+      "size_xyz_m": [
+        5.756,
+        0.837,
+        3.083
+      ],
+      "mean_deviation_m": 0.7757513926024597,
+      "max_abs_deviation_m": 1.616374005241686,
+      "severity": "object",
+      "id": 2
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 40751,
+      "centroid": [
+        9.365,
+        25.429,
+        178.196
+      ],
+      "size_xyz_m": [
+        6.075,
+        7.72,
+        4.208
+      ],
+      "mean_deviation_m": 0.5047710062045417,
+      "max_abs_deviation_m": 0.9019962053892258,
+      "severity": "check_occlusion",
+      "id": 3
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 16380,
+      "centroid": [
+        10.326,
+        29.069,
+        180.247
+      ],
+      "size_xyz_m": [
+        5.866,
+        0.801,
+        3.735
+      ],
+      "mean_deviation_m": -0.0645578475114001,
+      "max_abs_deviation_m": 0.2999643507291492,
+      "severity": "major",
+      "id": 4
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 9331,
+      "centroid": [
+        7.232,
+        28.203,
+        179.781
+      ],
+      "size_xyz_m": [
+        0.273,
+        0.675,
+        2.999
+      ],
+      "mean_deviation_m": 0.19501823708041552,
+      "max_abs_deviation_m": 0.2943738860671235,
+      "severity": "major",
+      "id": 5
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 7488,
+      "centroid": [
+        6.485,
+        27.122,
+        180.605
+      ],
+      "size_xyz_m": [
+        1.313,
+        7.074,
+        3.663
+      ],
+      "mean_deviation_m": 0.3484155948020351,
+      "max_abs_deviation_m": 0.6643567779359337,
+      "severity": "check_occlusion",
+      "id": 6
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 6095,
+      "centroid": [
+        11.402,
+        28.213,
+        179.705
+      ],
+      "size_xyz_m": [
+        0.113,
+        0.622,
+        2.989
+      ],
+      "mean_deviation_m": -0.0848189369227588,
+      "max_abs_deviation_m": 0.14874440163150182,
+      "severity": "moderate",
+      "id": 7
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 3770,
+      "centroid": [
+        9.696,
+        27.153,
+        178.286
+      ],
+      "size_xyz_m": [
+        2.11,
+        1.01,
+        0.297
+      ],
+      "mean_deviation_m": 0.13279726913094542,
+      "max_abs_deviation_m": 0.29933654812548477,
+      "severity": "major",
+      "id": 8
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 2541,
+      "centroid": [
+        7.654,
+        22.28,
+        178.156
+      ],
+      "size_xyz_m": [
+        3.776,
+        1.8,
+        0.0
+      ],
+      "mean_deviation_m": 0.2931709630578239,
+      "max_abs_deviation_m": 0.6817205161239486,
+      "severity": "check_occlusion",
+      "id": 9
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 2318,
+      "centroid": [
+        5.966,
+        21.565,
+        179.96
+      ],
+      "size_xyz_m": [
+        0.153,
+        0.255,
+        2.791
+      ],
+      "mean_deviation_m": 0.17064270039421994,
+      "max_abs_deviation_m": 0.29937766486302236,
+      "severity": "major",
+      "id": 10
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 2150,
+      "centroid": [
+        9.888,
+        25.131,
+        178.286
+      ],
+      "size_xyz_m": [
+        1.692,
+        0.843,
+        0.272
+      ],
+      "mean_deviation_m": 0.1318403728477691,
+      "max_abs_deviation_m": 0.2969226084183956,
+      "severity": "major",
+      "id": 11
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 1962,
+      "centroid": [
+        11.881,
+        22.517,
+        179.393
+      ],
+      "size_xyz_m": [
+        0.013,
+        0.578,
+        2.141
+      ],
+      "mean_deviation_m": 0.24670092544895256,
+      "max_abs_deviation_m": 0.40497091387771916,
+      "severity": "check_occlusion",
+      "id": 12
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 1867,
+      "centroid": [
+        5.899,
+        26.524,
+        178.297
+      ],
+      "size_xyz_m": [
+        0.426,
+        2.813,
+        0.261
+      ],
+      "mean_deviation_m": 0.0694199694131343,
+      "max_abs_deviation_m": 0.2998214606830775,
+      "severity": "major",
+      "id": 13
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 1747,
+      "centroid": [
+        9.972,
+        23.427,
+        178.284
+      ],
+      "size_xyz_m": [
+        1.401,
+        0.823,
+        0.27
+      ],
+      "mean_deviation_m": 0.13003840081088408,
+      "max_abs_deviation_m": 0.2991557984373814,
+      "severity": "major",
+      "id": 14
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 1204,
+      "centroid": [
+        5.911,
+        24.121,
+        178.32
+      ],
+      "size_xyz_m": [
+        0.315,
+        1.594,
+        0.254
+      ],
+      "mean_deviation_m": 0.06800345586745428,
+      "max_abs_deviation_m": 0.2970921522619795,
+      "severity": "major",
+      "id": 15
+    },
+    {
+      "type": "object_not_in_design",
+      "points": 1176,
+      "centroid": [
+        11.006,
+        28.872,
+        178.715
+      ],
+      "size_xyz_m": [
+        0.39,
+        0.768,
+        0.524
+      ],
+      "mean_deviation_m": 0.421195615473842,
+      "max_abs_deviation_m": 0.6503693387748278,
+      "severity": "object",
+      "id": 16
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 1086,
+      "centroid": [
+        7.639,
+        29.144,
+        178.263
+      ],
+      "size_xyz_m": [
+        1.42,
+        0.339,
+        0.247
+      ],
+      "mean_deviation_m": -0.07232570797886502,
+      "max_abs_deviation_m": 0.29004758216426263,
+      "severity": "major",
+      "id": 17
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 1047,
+      "centroid": [
+        9.781,
+        28.582,
+        178.315
+      ],
+      "size_xyz_m": [
+        1.382,
+        0.305,
+        0.257
+      ],
+      "mean_deviation_m": 0.16087865569142926,
+      "max_abs_deviation_m": 0.2993846936664039,
+      "severity": "major",
+      "id": 18
+    },
+    {
+      "type": "object_not_in_design",
+      "points": 1008,
+      "centroid": [
+        5.768,
+        28.404,
+        180.237
+      ],
+      "size_xyz_m": [
+        0.09,
+        0.089,
+        2.668
+      ],
+      "mean_deviation_m": 0.6121042724342546,
+      "max_abs_deviation_m": 0.6881403633161696,
+      "severity": "object",
+      "id": 19
+    },
+    {
+      "type": "object_not_in_design",
+      "points": 910,
+      "centroid": [
+        9.033,
+        26.155,
+        180.853
+      ],
+      "size_xyz_m": [
+        0.63,
+        0.602,
+        0.076
+      ],
+      "mean_deviation_m": 0.3511751468098793,
+      "max_abs_deviation_m": 0.37443183456762213,
+      "severity": "object",
+      "id": 20
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 890,
+      "centroid": [
+        11.887,
+        23.473,
+        179.688
+      ],
+      "size_xyz_m": [
+        0.0,
+        0.53,
+        2.613
+      ],
+      "mean_deviation_m": 0.2669698485359337,
+      "max_abs_deviation_m": 0.40616023035566423,
+      "severity": "check_occlusion",
+      "id": 21
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 714,
+      "centroid": [
+        10.25,
+        26.042,
+        181.353
+      ],
+      "size_xyz_m": [
+        1.663,
+        0.141,
+        0.114
+      ],
+      "mean_deviation_m": -0.09450166960530801,
+      "max_abs_deviation_m": 0.13851431940950507,
+      "severity": "moderate",
+      "id": 22
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 708,
+      "centroid": [
+        10.239,
+        26.26,
+        181.365
+      ],
+      "size_xyz_m": [
+        1.772,
+        0.137,
+        0.106
+      ],
+      "mean_deviation_m": -0.10627078991214237,
+      "max_abs_deviation_m": 0.13430221934172343,
+      "severity": "moderate",
+      "id": 23
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 624,
+      "centroid": [
+        8.188,
+        23.525,
+        178.295
+      ],
+      "size_xyz_m": [
+        1.176,
+        0.575,
+        0.253
+      ],
+      "mean_deviation_m": 0.14125283820052628,
+      "max_abs_deviation_m": 0.29834626854562957,
+      "severity": "major",
+      "id": 24
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 538,
+      "centroid": [
+        9.096,
+        26.16,
+        180.975
+      ],
+      "size_xyz_m": [
+        0.667,
+        0.68,
+        0.219
+      ],
+      "mean_deviation_m": 0.22916168507506954,
+      "max_abs_deviation_m": 0.2985835408212069,
+      "severity": "major",
+      "id": 25
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 522,
+      "centroid": [
+        7.974,
+        27.176,
+        178.288
+      ],
+      "size_xyz_m": [
+        0.922,
+        0.653,
+        0.242
+      ],
+      "mean_deviation_m": 0.13391197141028957,
+      "max_abs_deviation_m": 0.2827470032828287,
+      "severity": "major",
+      "id": 26
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 507,
+      "centroid": [
+        7.727,
+        26.249,
+        181.381
+      ],
+      "size_xyz_m": [
+        1.6,
+        0.146,
+        0.1
+      ],
+      "mean_deviation_m": -0.12197517576233852,
+      "max_abs_deviation_m": 0.14391722489716507,
+      "severity": "moderate",
+      "id": 27
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 500,
+      "centroid": [
+        10.3,
+        23.777,
+        181.364
+      ],
+      "size_xyz_m": [
+        1.761,
+        0.235,
+        0.107
+      ],
+      "mean_deviation_m": -0.10567109851473608,
+      "max_abs_deviation_m": 0.13920682870933854,
+      "severity": "moderate",
+      "id": 28
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 447,
+      "centroid": [
+        7.731,
+        26.042,
+        181.362
+      ],
+      "size_xyz_m": [
+        1.636,
+        0.136,
+        0.11
+      ],
+      "mean_deviation_m": -0.10381965324260176,
+      "max_abs_deviation_m": 0.1476939427662692,
+      "severity": "moderate",
+      "id": 29
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 412,
+      "centroid": [
+        8.655,
+        25.189,
+        178.29
+      ],
+      "size_xyz_m": [
+        0.609,
+        0.648,
+        0.255
+      ],
+      "mean_deviation_m": 0.13644735810653025,
+      "max_abs_deviation_m": 0.2984973601816033,
+      "severity": "major",
+      "id": 30
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 406,
+      "centroid": [
+        8.051,
+        25.282,
+        178.292
+      ],
+      "size_xyz_m": [
+        0.543,
+        0.685,
+        0.26
+      ],
+      "mean_deviation_m": 0.13795916337085173,
+      "max_abs_deviation_m": 0.28824066325773084,
+      "severity": "major",
+      "id": 31
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 368,
+      "centroid": [
+        5.839,
+        22.987,
+        181.539
+      ],
+      "size_xyz_m": [
+        0.112,
+        1.766,
+        0.051
+      ],
+      "mean_deviation_m": 0.27686323414192826,
+      "max_abs_deviation_m": 0.29972721910837047,
+      "severity": "major",
+      "id": 32
+    },
+    {
+      "type": "recessed_or_missing_material",
+      "points": 324,
+      "centroid": [
+        7.659,
+        23.771,
+        181.376
+      ],
+      "size_xyz_m": [
+        1.513,
+        0.119,
+        0.093
+      ],
+      "mean_deviation_m": -0.11721393825502903,
+      "max_abs_deviation_m": 0.13916013516798947,
+      "severity": "moderate",
+      "id": 33
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 313,
+      "centroid": [
+        6.378,
+        27.195,
+        178.296
+      ],
+      "size_xyz_m": [
+        0.524,
+        0.613,
+        0.244
+      ],
+      "mean_deviation_m": 0.14166233398723135,
+      "max_abs_deviation_m": 0.2914616669553284,
+      "severity": "major",
+      "id": 34
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 299,
+      "centroid": [
+        5.841,
+        25.808,
+        181.54
+      ],
+      "size_xyz_m": [
+        0.158,
+        1.335,
+        0.062
+      ],
+      "mean_deviation_m": 0.26114449009407964,
+      "max_abs_deviation_m": 0.2994521737265334,
+      "severity": "major",
+      "id": 35
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 265,
+      "centroid": [
+        7.011,
+        27.133,
+        178.3
+      ],
+      "size_xyz_m": [
+        0.497,
+        0.642,
+        0.218
+      ],
+      "mean_deviation_m": 0.14594136953943154,
+      "max_abs_deviation_m": 0.2648751080811154,
+      "severity": "major",
+      "id": 36
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 227,
+      "centroid": [
+        7.178,
+        25.265,
+        178.309
+      ],
+      "size_xyz_m": [
+        0.351,
+        0.501,
+        0.248
+      ],
+      "mean_deviation_m": 0.15493023319918703,
+      "max_abs_deviation_m": 0.2952349011905815,
+      "severity": "major",
+      "id": 37
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 175,
+      "centroid": [
+        8.765,
+        28.496,
+        178.322
+      ],
+      "size_xyz_m": [
+        0.447,
+        0.184,
+        0.256
+      ],
+      "mean_deviation_m": 0.1677449413823134,
+      "max_abs_deviation_m": 0.2983197787397085,
+      "severity": "major",
+      "id": 38
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 172,
+      "centroid": [
+        7.504,
+        26.96,
+        178.338
+      ],
+      "size_xyz_m": [
+        0.35,
+        0.167,
+        0.248
+      ],
+      "mean_deviation_m": 0.18340290251162514,
+      "max_abs_deviation_m": 0.2942231564230323,
+      "severity": "major",
+      "id": 39
+    },
+    {
+      "type": "extra_or_displaced",
+      "points": 152,
+      "centroid": [
+        10.212,
+        25.516,
+        181.112
+      ],
+      "size_xyz_m": [
+        0.171,
+        0.313,
+        0.134
+      ],
+      "mean_deviation_m": 0.09450331047893447,
+      "max_abs_deviation_m": 0.158248476419477,
+      "severity": "moderate",
+      "id": 40
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 76,
+      "centroid": [
+        6.099,
+        22.974,
+        178.156
+      ],
+      "size_xyz_m": [
+        0.524,
+        0.321,
+        0.0
+      ],
+      "mean_deviation_m": 0.1960275153864361,
+      "max_abs_deviation_m": 0.2598747995522921,
+      "severity": "check_occlusion",
+      "id": 41
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 64,
+      "centroid": [
+        11.887,
+        22.51,
+        180.907
+      ],
+      "size_xyz_m": [
+        0.0,
+        0.506,
+        0.221
+      ],
+      "mean_deviation_m": 0.18857199972345218,
+      "max_abs_deviation_m": 0.23642319487197017,
+      "severity": "check_occlusion",
+      "id": 42
+    },
+    {
+      "type": "not_observed_in_scan",
+      "points": 50,
+      "centroid": [
+        7.888,
+        28.862,
+        178.156
+      ],
+      "size_xyz_m": [
+        0.611,
+        0.176,
+        0.0
+      ],
+      "mean_deviation_m": 0.17686717356564613,
+      "max_abs_deviation_m": 0.21446191947803767,
+      "severity": "check_occlusion",
+      "id": 43
+    }
+  ]
+}
