@@ -10,14 +10,31 @@ import hashlib
 import json
 import logging
 import math
-import resource
 import sys
 import time
+import warnings
 import numpy as np
 import open3d as o3d
+import psutil
 from .core import DataError, bounds, remove_outliers, save_cloud
 
+try:
+    import resource
+except ImportError:  # The resource module is not available on Windows.
+    resource = None
+
 LOG = logging.getLogger(__name__)
+
+
+def _peak_process_rss_bytes() -> int:
+    """Return peak resident memory where available, including on Windows."""
+    if sys.platform == 'win32':
+        memory = psutil.Process().memory_info()
+        return int(getattr(memory, 'peak_wset', memory.rss))
+    if resource is not None:
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return int(peak if sys.platform == 'darwin' else peak * 1024)
+    return int(psutil.Process().memory_info().rss)
 
 
 def pts_chunks(path: Path, chunk_size: int = 250_000):
@@ -34,7 +51,9 @@ def pts_chunks(path: Path, chunk_size: int = 250_000):
         read = 0
         while read < count:
             try:
-                block = np.loadtxt(f, dtype=np.float64, max_rows=min(chunk_size, count-read), ndmin=2)
+                with warnings.catch_warnings():
+                    warnings.filterwarnings('ignore', message='loadtxt: input contained no data:', category=UserWarning)
+                    block = np.loadtxt(f, dtype=np.float64, max_rows=min(chunk_size, count-read), ndmin=2)
             except ValueError as exc:
                 raise DataError(f'Malformed PTS near point {read}: {exc}') from exc
             if block.shape[1] != 7 or len(block) == 0:
@@ -152,7 +171,7 @@ def process_pts(path: Path, output_dir: Path, voxel_sizes=(0.05, 0.1), neighbors
       'original_points':info['count'], 'bounds_before_native':{'min':info['min'].tolist(),'max':info['max'].tolist(),'dimensions':(info['max']-info['min']).tolist()},
       'validation_and_sampling_seconds':info['seconds'],'voxel_both_sizes_seconds':voxel_time,
       'total_seconds':time.perf_counter()-started,
-      'peak_process_rss_bytes':int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == 'darwin' else 1024)), 'cases':reports,
+      'peak_process_rss_bytes':_peak_process_rss_bytes(), 'cases':reports,
       'warnings':['Scan coordinate units and coordinate reference system are unverified; no unit conversion was applied.',
         'Columns 4-7 are interpreted as intensity and RGB following the common PTS convention; publisher field metadata was not found.',
         'PTS intensity is validated but not preserved in legacy Open3D output; original source is retained.',
