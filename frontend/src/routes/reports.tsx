@@ -1,5 +1,6 @@
-import { ArrowDownToLine, BookmarkCheck, FileClock } from 'lucide-react'
+import { ArrowDownToLine, BookmarkCheck, Eye, FileClock } from 'lucide-react'
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import ModulePlaceholder from '../components/common/ModulePlaceholder'
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
@@ -32,7 +33,7 @@ export default function ReportsRoute() {
       <div className="route-intro"><SectionLabel number="01">PROJECT HISTORY</SectionLabel><h2>Every scan tells a story.</h2><p>Your inspection history and generated reports, in one place.</p></div>
       {reports.length ? (
         <section className="panel reports-history-panel"><div className="panel-heading"><div><SectionLabel number="02">SAVED REPORTS</SectionLabel><h3>Recent reports</h3></div><span className="simulated-tag"><i /> DEMO HISTORY</span></div>
-          {reports.map((entry) => <div className="history-row" key={`${entry.projectId}-${entry.createdAt}`}><span className="history-icon">{entry.kind === 'Saved analysis' ? <BookmarkCheck size={17} /> : <FileClock size={17} />}</span><div><strong>{entry.project?.name}</strong><small>{entry.project?.code} · {entry.kind} · {new Date(entry.createdAt).toLocaleString()} · Demo data</small></div><StatusBadge status="Completed" /><button className="icon-button" onClick={() => void handleDownload(entry.projectId)} title="Rebuild and download the demo PDF"><ArrowDownToLine size={16} /></button></div>)}
+          {reports.map((entry) => <div className="history-row" key={`${entry.projectId}-${entry.createdAt}`}><span className="history-icon">{entry.kind === 'Saved analysis' ? <BookmarkCheck size={17} /> : <FileClock size={17} />}</span><div><strong>{entry.project?.name}</strong><small>{entry.project?.code} · {entry.kind} · {new Date(entry.createdAt).toLocaleString()} · Illustrative demo data</small></div><StatusBadge status="Completed" /><Link className="icon-button" to={`/projects/${entry.projectId}?view=3d`} title="View 3D results" aria-label={`View 3D results for ${entry.project?.name}`}><Eye size={16} /></Link><button className="icon-button" onClick={() => void handleDownload(entry.projectId)} title="Download results presentation PDF" aria-label={`Download results presentation for ${entry.project?.name}`}><ArrowDownToLine size={16} /></button></div>)}
         </section>
       ) : <ModulePlaceholder title="Reports are coming next." description="The report library will collect completed inspections and downloadable summaries. This preview keeps generated demo reports separate from real project results." />}
     </div>
