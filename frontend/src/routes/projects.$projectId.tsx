@@ -1,6 +1,6 @@
 import { Suspense, lazy, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkCheck, ChevronDown, CircleAlert, ClipboardCheck, FileText, Info, Layers3, Ruler, ScanLine, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkCheck, ChevronDown, CircleAlert, ClipboardCheck, Eye, FileText, Info, Layers3, Ruler, ScanLine, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
 import { getDemoAnalysis, severityRank, type Anomaly } from '../features/analysis/analysis'
@@ -14,11 +14,13 @@ const ComparisonViewer = lazy(() => import('../components/workspace/ComparisonVi
 export default function ProjectAnalysisRoute() {
   const { projectId = '' } = useParams()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { notify } = useShell()
   const project = getProject(projectId)
   const [filter, setFilter] = useState('All anomalies')
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<Anomaly | null>(null)
+  const show3d = searchParams.get('view') === '3d'
 
   const analysis = useMemo(() => project ? getDemoAnalysis(project) : null, [project])
   const isSample = projectId.startsWith('prj-')
@@ -73,8 +75,8 @@ export default function ProjectAnalysisRoute() {
       <section className="workspace-title">
         <div><SectionLabel number="01">PROJECT ANALYSIS</SectionLabel><h2>{project.name}</h2><p>{project.client} <i>·</i> {project.location} <i>·</i> {project.level}</p></div>
         <div className="workspace-title-actions">
-          <div className="file-chips">{project.files.map((file) => <span className="file-chip" key={file.kind}><FileText size={13} />{file.kind}<small>{file.name}</small></span>)}</div>
-          <div className="workspace-actions"><button className="button button-outline" onClick={handleSaveResults} disabled={isWaiting}><BookmarkCheck size={14} /> Save results</button><button className="button button-dark" onClick={handleReport} disabled={isWaiting}><ArrowDownToLine size={15} /> Report PDF</button></div>
+          <div className="file-chips">{project.files.map((file) => <span className="file-chip" key={`${file.kind}-${file.name}`}><FileText size={13} />{file.kind}<small>{file.name}</small></span>)}</div>
+          <div className="workspace-actions"><button className="button button-outline" onClick={handleSaveResults} disabled={isWaiting}><BookmarkCheck size={14} /> Save results</button><button className="button button-dark" onClick={handleReport} disabled={isWaiting}><ArrowDownToLine size={15} /> Download results presentation</button></div>
         </div>
       </section>
 
@@ -92,11 +94,13 @@ export default function ProjectAnalysisRoute() {
 
           <div className="workspace-content-grid">
             <div className="workspace-main-column">
-              <div className="workspace-section-heading"><div><SectionLabel number="02">SPATIAL COMPARISON</SectionLabel><h3>Design vs. as-built</h3></div><span className="simulated-tag"><i /> SIMULATED VIEW</span></div>
+              <div className="workspace-section-heading"><div><SectionLabel number="02">SPATIAL COMPARISON</SectionLabel><h3>Design vs. as-built</h3></div><div className="workspace-title-actions"><span className="simulated-tag"><i /> SIMULATED VIEW</span><button className="button button-outline" onClick={() => setSearchParams(show3d ? {} : { view: '3d' })}><Eye size={14} />{show3d ? 'Hide 3D view' : 'View 3D results'}</button></div></div>
+              {show3d && <>
               <Suspense fallback={<div className="viewer-loading viewer-loading-fallback"><ScanLine size={23} />Loading 3D viewer…</div>}>
                 <ComparisonViewer anomalies={analysis?.anomalies ?? []} onSelect={setSelected} />
               </Suspense>
               {selected && <div className="anomaly-detail-card"><button aria-label="Close anomaly details" onClick={() => setSelected(null)}>×</button><span className={`severity-pill severity-${selected.severity.toLowerCase()}`}>{selected.severity}</span><strong>{selected.id} <i>·</i> {selected.element}</strong><span>{selected.location} <i>·</i> {selected.distanceMm} mm offset</span></div>}
+              </>}
             </div>
 
             <aside className="analysis-details-panel">
