@@ -4,7 +4,7 @@ export type ProjectSeverity = 'Minor' | 'Major' | 'Critical'
 export interface ProjectFile {
   name: string
   size: string
-  kind: 'Design model' | 'As-built scan'
+  kind: 'Design model' | 'As-built scan' | 'Building image'
 }
 
 export interface Project {
