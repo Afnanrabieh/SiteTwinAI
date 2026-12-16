@@ -1,42 +1,55 @@
-# SiteTwin AI - Registration and Alignment
+# SiteTwin AI – Registration & Alignment
 
+## Objective
 
+Align the as-built point cloud with the as-designed BIM point cloud.
 
-This module aligns the as-built point cloud with the design
-point cloud using rigid registration.
-
-## Pipeline
+## Registration Pipeline
 
 1. Point cloud loading
-2. Synthetic transformation
-3. Voxel downsampling
-4. Normal estimation
-5. FPFH feature extraction
-6. RANSAC global registration
-7. ICP fine registration
-8. Evaluation
-9. 3D visualization
+2. Voxel downsampling
+3. Normal estimation
+4. FPFH feature extraction
+5. Multi-attempt RANSAC for global registration
+6. Multi-scale Point-to-Plane ICP for fine registration
+7. Transformation and aligned point cloud export
+8. Interactive 3D visualization
 
-## Installation
+## Dataset
 
-pip install -r requirements.txt
+LivingBIM L3_C102
 
-## Run
+- Design: 300,666 points
+- Scan: 2,608,774 points
 
-python main.py
+## Experimental Results
 
-## Visualization
+| Metric | Initial Version | Improved Version |
+|---|---:|---:|
+| Fitness | 3.55% | 48.50% |
+| Inlier RMSE | 0.03103 | 0.02239 |
 
-python -m http.server 8000 --directory outputs
+## Execution
 
-## Outputs
+Install dependencies:
+
+`pip install -r requirements.txt`
+
+Run the registration:
+
+`python main.py`
+
+## Output Files
 
 - aligned_source.ply
 - transformation.npy
 - registration_report.json
 - index.html
 
-## Current status
+## Current Limitations
 
-Initial implementation using synthetic point clouds.
-Real LivingBIM registration has not been validated.
+The scan coordinate units have not been verified. The current implementation assumes meters.
+
+The improved registration achieves partial alignment. Further geometric validation is required to confirm the orientation and accuracy of the final transformation.
+
+The results are experimental.

@@ -76,7 +76,10 @@ def main():
     )
 
     report = {
-        "dataset": "synthetic",
+        "dataset": "LivingBIM L3_C102",
+        "scan_unit_verified": False,
+        "assumed_scan_unit": "m",
+        "validation_status": "experimental",
         "test_transformation_applied": APPLY_TEST_TRANSFORMATION,
         "before_registration": before_metrics,
         "after_ransac": ransac_metrics,

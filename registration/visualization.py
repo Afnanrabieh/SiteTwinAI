@@ -4,9 +4,19 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from config import OUTPUT_DIR
 
+MAX_DISPLAY_POINTS = 50000
+
 
 def create_trace(cloud, name, color):
+
     points = np.asarray(cloud.points)
+
+    step = max(
+        1,
+        int(np.ceil(len(points) / MAX_DISPLAY_POINTS))
+    )
+
+    points = points[::step]
 
     return go.Scatter3d(
         x=points[:, 0],
@@ -14,7 +24,7 @@ def create_trace(cloud, name, color):
         z=points[:, 2],
         mode="markers",
         marker=dict(
-            size=2,
+            size=1.5,
             color=color,
             opacity=0.75
         ),
@@ -23,6 +33,7 @@ def create_trace(cloud, name, color):
 
 
 def visualize(target, before, after_ransac, after_icp):
+
     fig = make_subplots(
         rows=1,
         cols=3,
@@ -41,6 +52,7 @@ def visualize(target, before, after_ransac, after_icp):
     clouds = [before, after_ransac, after_icp]
 
     for index, source in enumerate(clouds, start=1):
+
         fig.add_trace(
             create_trace(target, "Design", "royalblue"),
             row=1,
@@ -55,15 +67,15 @@ def visualize(target, before, after_ransac, after_icp):
 
     fig.update_scenes(
         aspectmode="data",
-        xaxis_title="X (m)",
-        yaxis_title="Y (m)",
-        zaxis_title="Z (m)"
+        xaxis_title="X",
+        yaxis_title="Y",
+        zaxis_title="Z"
     )
 
     fig.update_layout(
-        title="SiteTwin AI - Registration Results",
+        title="SiteTwin AI - Experimental Registration",
         template="plotly_dark",
-        height=650,
+        height=750,
         showlegend=False
     )
 
