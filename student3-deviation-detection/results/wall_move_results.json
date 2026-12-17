@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "true_shift_cm": 20.0,
+    "wall_area_m2": 7.1,
+    "runs": 5,
+    "found_pct_mean": 86.32048508082453,
+    "measured_cm_mean": 20.13299705596848,
+    "measured_cm_min": 19.26121200613481,
+    "measured_cm_max": 21.011915127388974,
+    "false_regions_mean": 0.0
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "wall_points_in_scan": 53530,
+      "wall_points_found_pct": 86.27311787782553,
+      "regions_on_wall": 1,
+      "false_regions": 0,
+      "measured_median_cm": 19.26121200613481,
+      "measured_mean_cm": 18.02421677607918,
+      "description": "קיר שהוזז כ-19 ס״מ פנימה לתוך החדר"
+    },
+    {
+      "seed": 1,
+      "wall_points_in_scan": 53370,
+      "wall_points_found_pct": 86.69477234401349,
+      "regions_on_wall": 2,
+      "false_regions": 0,
+      "measured_median_cm": 21.011915127388974,
+      "measured_mean_cm": 19.45070014199026,
+      "description": "קיר שהוזז כ-21 ס״מ פנימה לתוך החדר"
+    },
+    {
+      "seed": 2,
+      "wall_points_in_scan": 53357,
+      "wall_points_found_pct": 86.15177015199505,
+      "regions_on_wall": 1,
+      "false_regions": 0,
+      "measured_median_cm": 19.904770070884894,
+      "measured_mean_cm": 18.51683955312805,
+      "description": "קיר שהוזז כ-20 ס״מ פנימה לתוך החדר"
+    },
+    {
+      "seed": 3,
+      "wall_points_in_scan": 53279,
+      "wall_points_found_pct": 86.32857223296233,
+      "regions_on_wall": 1,
+      "false_regions": 0,
+      "measured_median_cm": 20.040792370122578,
+      "measured_mean_cm": 18.673833943618583,
+      "description": "קיר שהוזז כ-20 ס״מ פנימה לתוך החדר"
+    },
+    {
+      "seed": 4,
+      "wall_points_in_scan": 53258,
+      "wall_points_found_pct": 86.15419279732622,
+      "regions_on_wall": 1,
+      "false_regions": 0,
+      "measured_median_cm": 20.44629570531115,
+      "measured_mean_cm": 18.98829034232225,
+      "description": "קיר שהוזז כ-20 ס״מ פנימה לתוך החדר"
+    }
+  ]
+}
