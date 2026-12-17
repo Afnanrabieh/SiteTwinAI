@@ -3,14 +3,15 @@
     "scan_points_analyzed": 577887,
     "design_points": 286550,
     "threshold_m": 0.05,
-    "within_tolerance_pct": 89.56283840958527,
+    "within_tolerance_pct": 54.75586057481826,
+    "structural_deviation_pct": 10.437161590414735,
+    "scan_points_object_pct": 34.806977834767004,
     "mean_abs_deviation_m": 0.29019975747047194,
     "median_abs_deviation_m": 0.03150505221015944,
     "p95_abs_deviation_m": 1.0958045326081987,
-    "deviating_regions": 30,
-    "not_observed_regions": 8,
-    "scan_points_object_pct": 34.806977834767004,
+    "deviating_regions": 16,
     "object_regions": 5,
+    "not_observed_regions": 8,
     "design_points_in_scanned_area": 166316,
     "design_points_not_observed_pct": 32.39014887322927
   },
@@ -31,6 +32,7 @@
       "mean_deviation_m": 0.7559384335371773,
       "max_abs_deviation_m": 1.6008058174022701,
       "severity": "object",
+      "description": "אזור גדול של אובייקטים שאינם בתכנון (כמה חפצים מחוברים), גודל 4.9×5.9×3.1 מ׳",
       "id": 1
     },
     {
@@ -49,6 +51,7 @@
       "mean_deviation_m": 0.7757513926024597,
       "max_abs_deviation_m": 1.616374005241686,
       "severity": "object",
+      "description": "אזור גדול של אובייקטים שאינם בתכנון (כמה חפצים מחוברים), גודל 5.8×0.8×3.1 מ׳",
       "id": 2
     },
     {
@@ -67,25 +70,8 @@
       "mean_deviation_m": 0.5047710062045417,
       "max_abs_deviation_m": 0.9019962053892258,
       "severity": "check_occlusion",
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
       "id": 3
-    },
-    {
-      "type": "recessed_or_missing_material",
-      "points": 16380,
-      "centroid": [
-        10.326,
-        29.069,
-        180.247
-      ],
-      "size_xyz_m": [
-        5.866,
-        0.801,
-        3.735
-      ],
-      "mean_deviation_m": -0.0645578475114001,
-      "max_abs_deviation_m": 0.2999643507291492,
-      "severity": "major",
-      "id": 4
     },
     {
       "type": "extra_or_displaced",
@@ -103,7 +89,8 @@
       "mean_deviation_m": 0.19501823708041552,
       "max_abs_deviation_m": 0.2943738860671235,
       "severity": "major",
-      "id": 5
+      "description": "קיר שהוזז כ-23 ס״מ פנימה לתוך החדר",
+      "id": 4
     },
     {
       "type": "not_observed_in_scan",
@@ -121,7 +108,8 @@
       "mean_deviation_m": 0.3484155948020351,
       "max_abs_deviation_m": 0.6643567779359337,
       "severity": "check_occlusion",
-      "id": 6
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
+      "id": 5
     },
     {
       "type": "recessed_or_missing_material",
@@ -139,25 +127,8 @@
       "mean_deviation_m": -0.0848189369227588,
       "max_abs_deviation_m": 0.14874440163150182,
       "severity": "moderate",
-      "id": 7
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 3770,
-      "centroid": [
-        9.696,
-        27.153,
-        178.286
-      ],
-      "size_xyz_m": [
-        2.11,
-        1.01,
-        0.297
-      ],
-      "mean_deviation_m": 0.13279726913094542,
-      "max_abs_deviation_m": 0.29933654812548477,
-      "severity": "major",
-      "id": 8
+      "description": "קיר שהוזז כ-12 ס״מ החוצה",
+      "id": 6
     },
     {
       "type": "not_observed_in_scan",
@@ -175,43 +146,8 @@
       "mean_deviation_m": 0.2931709630578239,
       "max_abs_deviation_m": 0.6817205161239486,
       "severity": "check_occlusion",
-      "id": 9
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 2318,
-      "centroid": [
-        5.966,
-        21.565,
-        179.96
-      ],
-      "size_xyz_m": [
-        0.153,
-        0.255,
-        2.791
-      ],
-      "mean_deviation_m": 0.17064270039421994,
-      "max_abs_deviation_m": 0.29937766486302236,
-      "severity": "major",
-      "id": 10
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 2150,
-      "centroid": [
-        9.888,
-        25.131,
-        178.286
-      ],
-      "size_xyz_m": [
-        1.692,
-        0.843,
-        0.272
-      ],
-      "mean_deviation_m": 0.1318403728477691,
-      "max_abs_deviation_m": 0.2969226084183956,
-      "severity": "major",
-      "id": 11
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
+      "id": 7
     },
     {
       "type": "not_observed_in_scan",
@@ -229,61 +165,8 @@
       "mean_deviation_m": 0.24670092544895256,
       "max_abs_deviation_m": 0.40497091387771916,
       "severity": "check_occlusion",
-      "id": 12
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 1867,
-      "centroid": [
-        5.899,
-        26.524,
-        178.297
-      ],
-      "size_xyz_m": [
-        0.426,
-        2.813,
-        0.261
-      ],
-      "mean_deviation_m": 0.0694199694131343,
-      "max_abs_deviation_m": 0.2998214606830775,
-      "severity": "major",
-      "id": 13
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 1747,
-      "centroid": [
-        9.972,
-        23.427,
-        178.284
-      ],
-      "size_xyz_m": [
-        1.401,
-        0.823,
-        0.27
-      ],
-      "mean_deviation_m": 0.13003840081088408,
-      "max_abs_deviation_m": 0.2991557984373814,
-      "severity": "major",
-      "id": 14
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 1204,
-      "centroid": [
-        5.911,
-        24.121,
-        178.32
-      ],
-      "size_xyz_m": [
-        0.315,
-        1.594,
-        0.254
-      ],
-      "mean_deviation_m": 0.06800345586745428,
-      "max_abs_deviation_m": 0.2970921522619795,
-      "severity": "major",
-      "id": 15
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
+      "id": 8
     },
     {
       "type": "object_not_in_design",
@@ -301,7 +184,8 @@
       "mean_deviation_m": 0.421195615473842,
       "max_abs_deviation_m": 0.6503693387748278,
       "severity": "object",
-      "id": 16
+      "description": "חפץ שלא קיים בתכנון (רהיט או ציוד), גודל 0.4×0.8×0.5 מ׳",
+      "id": 9
     },
     {
       "type": "recessed_or_missing_material",
@@ -319,25 +203,8 @@
       "mean_deviation_m": -0.07232570797886502,
       "max_abs_deviation_m": 0.29004758216426263,
       "severity": "major",
-      "id": 17
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 1047,
-      "centroid": [
-        9.781,
-        28.582,
-        178.315
-      ],
-      "size_xyz_m": [
-        1.382,
-        0.305,
-        0.257
-      ],
-      "mean_deviation_m": 0.16087865569142926,
-      "max_abs_deviation_m": 0.2993846936664039,
-      "severity": "major",
-      "id": 18
+      "description": "קיר שהוזז כ-12 ס״מ החוצה",
+      "id": 10
     },
     {
       "type": "object_not_in_design",
@@ -355,7 +222,8 @@
       "mean_deviation_m": 0.6121042724342546,
       "max_abs_deviation_m": 0.6881403633161696,
       "severity": "object",
-      "id": 19
+      "description": "חפץ שלא קיים בתכנון (רהיט או ציוד), גודל 0.1×0.1×2.7 מ׳",
+      "id": 11
     },
     {
       "type": "object_not_in_design",
@@ -373,7 +241,8 @@
       "mean_deviation_m": 0.3511751468098793,
       "max_abs_deviation_m": 0.37443183456762213,
       "severity": "object",
-      "id": 20
+      "description": "חפץ שלא קיים בתכנון (רהיט או ציוד), גודל 0.6×0.6×0.1 מ׳",
+      "id": 12
     },
     {
       "type": "not_observed_in_scan",
@@ -391,7 +260,8 @@
       "mean_deviation_m": 0.2669698485359337,
       "max_abs_deviation_m": 0.40616023035566423,
       "severity": "check_occlusion",
-      "id": 21
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
+      "id": 13
     },
     {
       "type": "recessed_or_missing_material",
@@ -409,7 +279,8 @@
       "mean_deviation_m": -0.09450166960530801,
       "max_abs_deviation_m": 0.13851431940950507,
       "severity": "moderate",
-      "id": 22
+      "description": "תקרה גבוהה בכ-10 ס״מ מהתכנון",
+      "id": 14
     },
     {
       "type": "recessed_or_missing_material",
@@ -427,61 +298,27 @@
       "mean_deviation_m": -0.10627078991214237,
       "max_abs_deviation_m": 0.13430221934172343,
       "severity": "moderate",
-      "id": 23
+      "description": "תקרה גבוהה בכ-11 ס״מ מהתכנון",
+      "id": 15
     },
     {
       "type": "extra_or_displaced",
-      "points": 624,
+      "points": 513,
       "centroid": [
-        8.188,
-        23.525,
-        178.295
+        7.965,
+        27.177,
+        178.289
       ],
       "size_xyz_m": [
-        1.176,
-        0.575,
-        0.253
-      ],
-      "mean_deviation_m": 0.14125283820052628,
-      "max_abs_deviation_m": 0.29834626854562957,
-      "severity": "major",
-      "id": 24
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 538,
-      "centroid": [
-        9.096,
-        26.16,
-        180.975
-      ],
-      "size_xyz_m": [
-        0.667,
-        0.68,
-        0.219
-      ],
-      "mean_deviation_m": 0.22916168507506954,
-      "max_abs_deviation_m": 0.2985835408212069,
-      "severity": "major",
-      "id": 25
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 522,
-      "centroid": [
-        7.974,
-        27.176,
-        178.288
-      ],
-      "size_xyz_m": [
-        0.922,
+        0.856,
         0.653,
         0.242
       ],
-      "mean_deviation_m": 0.13391197141028957,
+      "mean_deviation_m": 0.13456165353625066,
       "max_abs_deviation_m": 0.2827470032828287,
       "severity": "major",
-      "id": 26
+      "description": "רצפה גבוהה בכ-13 ס״מ מהתכנון",
+      "id": 16
     },
     {
       "type": "recessed_or_missing_material",
@@ -499,7 +336,8 @@
       "mean_deviation_m": -0.12197517576233852,
       "max_abs_deviation_m": 0.14391722489716507,
       "severity": "moderate",
-      "id": 27
+      "description": "תקרה גבוהה בכ-13 ס״מ מהתכנון",
+      "id": 17
     },
     {
       "type": "recessed_or_missing_material",
@@ -517,7 +355,8 @@
       "mean_deviation_m": -0.10567109851473608,
       "max_abs_deviation_m": 0.13920682870933854,
       "severity": "moderate",
-      "id": 28
+      "description": "תקרה גבוהה בכ-11 ס״מ מהתכנון",
+      "id": 18
     },
     {
       "type": "recessed_or_missing_material",
@@ -535,7 +374,8 @@
       "mean_deviation_m": -0.10381965324260176,
       "max_abs_deviation_m": 0.1476939427662692,
       "severity": "moderate",
-      "id": 29
+      "description": "תקרה גבוהה בכ-10 ס״מ מהתכנון",
+      "id": 19
     },
     {
       "type": "extra_or_displaced",
@@ -553,7 +393,8 @@
       "mean_deviation_m": 0.13644735810653025,
       "max_abs_deviation_m": 0.2984973601816033,
       "severity": "major",
-      "id": 30
+      "description": "רצפה גבוהה בכ-14 ס״מ מהתכנון",
+      "id": 20
     },
     {
       "type": "extra_or_displaced",
@@ -571,25 +412,8 @@
       "mean_deviation_m": 0.13795916337085173,
       "max_abs_deviation_m": 0.28824066325773084,
       "severity": "major",
-      "id": 31
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 368,
-      "centroid": [
-        5.839,
-        22.987,
-        181.539
-      ],
-      "size_xyz_m": [
-        0.112,
-        1.766,
-        0.051
-      ],
-      "mean_deviation_m": 0.27686323414192826,
-      "max_abs_deviation_m": 0.29972721910837047,
-      "severity": "major",
-      "id": 32
+      "description": "רצפה גבוהה בכ-14 ס״מ מהתכנון",
+      "id": 21
     },
     {
       "type": "recessed_or_missing_material",
@@ -607,11 +431,12 @@
       "mean_deviation_m": -0.11721393825502903,
       "max_abs_deviation_m": 0.13916013516798947,
       "severity": "moderate",
-      "id": 33
+      "description": "תקרה גבוהה בכ-12 ס״מ מהתכנון",
+      "id": 22
     },
     {
       "type": "extra_or_displaced",
-      "points": 313,
+      "points": 312,
       "centroid": [
         6.378,
         27.195,
@@ -620,30 +445,13 @@
       "size_xyz_m": [
         0.524,
         0.613,
-        0.244
+        0.242
       ],
-      "mean_deviation_m": 0.14166233398723135,
+      "mean_deviation_m": 0.141183409539525,
       "max_abs_deviation_m": 0.2914616669553284,
       "severity": "major",
-      "id": 34
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 299,
-      "centroid": [
-        5.841,
-        25.808,
-        181.54
-      ],
-      "size_xyz_m": [
-        0.158,
-        1.335,
-        0.062
-      ],
-      "mean_deviation_m": 0.26114449009407964,
-      "max_abs_deviation_m": 0.2994521737265334,
-      "severity": "major",
-      "id": 35
+      "description": "רצפה גבוהה בכ-14 ס״מ מהתכנון",
+      "id": 23
     },
     {
       "type": "extra_or_displaced",
@@ -661,7 +469,8 @@
       "mean_deviation_m": 0.14594136953943154,
       "max_abs_deviation_m": 0.2648751080811154,
       "severity": "major",
-      "id": 36
+      "description": "רצפה גבוהה בכ-15 ס״מ מהתכנון",
+      "id": 24
     },
     {
       "type": "extra_or_displaced",
@@ -679,43 +488,8 @@
       "mean_deviation_m": 0.15493023319918703,
       "max_abs_deviation_m": 0.2952349011905815,
       "severity": "major",
-      "id": 37
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 175,
-      "centroid": [
-        8.765,
-        28.496,
-        178.322
-      ],
-      "size_xyz_m": [
-        0.447,
-        0.184,
-        0.256
-      ],
-      "mean_deviation_m": 0.1677449413823134,
-      "max_abs_deviation_m": 0.2983197787397085,
-      "severity": "major",
-      "id": 38
-    },
-    {
-      "type": "extra_or_displaced",
-      "points": 172,
-      "centroid": [
-        7.504,
-        26.96,
-        178.338
-      ],
-      "size_xyz_m": [
-        0.35,
-        0.167,
-        0.248
-      ],
-      "mean_deviation_m": 0.18340290251162514,
-      "max_abs_deviation_m": 0.2942231564230323,
-      "severity": "major",
-      "id": 39
+      "description": "רצפה גבוהה בכ-15 ס״מ מהתכנון",
+      "id": 25
     },
     {
       "type": "extra_or_displaced",
@@ -733,7 +507,8 @@
       "mean_deviation_m": 0.09450331047893447,
       "max_abs_deviation_m": 0.158248476419477,
       "severity": "moderate",
-      "id": 40
+      "description": "תקרה נמוכה בכ-9 ס״מ מהתכנון",
+      "id": 26
     },
     {
       "type": "not_observed_in_scan",
@@ -751,7 +526,8 @@
       "mean_deviation_m": 0.1960275153864361,
       "max_abs_deviation_m": 0.2598747995522921,
       "severity": "check_occlusion",
-      "id": 41
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
+      "id": 27
     },
     {
       "type": "not_observed_in_scan",
@@ -769,7 +545,8 @@
       "mean_deviation_m": 0.18857199972345218,
       "max_abs_deviation_m": 0.23642319487197017,
       "severity": "check_occlusion",
-      "id": 42
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
+      "id": 28
     },
     {
       "type": "not_observed_in_scan",
@@ -787,7 +564,8 @@
       "mean_deviation_m": 0.17686717356564613,
       "max_abs_deviation_m": 0.21446191947803767,
       "severity": "check_occlusion",
-      "id": 43
+      "description": "חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)",
+      "id": 29
     }
   ]
 }
