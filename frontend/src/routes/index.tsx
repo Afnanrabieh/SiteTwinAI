@@ -10,7 +10,8 @@ import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
 import WorkflowStrip from '../components/common/WorkflowStrip'
 import { getProjects } from '../features/projects/projects-store'
-import heroImage from '../assets/hero-building-line.svg'
+import heroScan from '../assets/images/lidar-scan-interior.jpg'
+import sectionScan from '../assets/images/point-cloud-section.jpg'
 import cloudImage from '../assets/pointcloud-dark.svg'
 
 const statIcons = { projects: Box, scan: ScanLine, deviation: CircleAlert, conformance: TrendingUp }
@@ -66,7 +67,10 @@ export default function DashboardRoute() {
 
   return (
     <div className="dashboard-page">
-      <section className="welcome-hero" style={{ backgroundImage: `url(${heroImage})` }}>
+      <section className="welcome-hero">
+        <figure className="hero-photo">
+          <img src={heroScan} alt="A laser scanner on a tripod capturing a point cloud of a multi-storey building interior" />
+        </figure>
         <div className="hero-copy">
           <span className="hero-kicker"><span className="live-dot" /> CONSTRUCTION · DIGITAL TWIN · AI ANALYSIS</span>
           <h2>SiteTwin <em>AI</em></h2>
@@ -83,7 +87,36 @@ export default function DashboardRoute() {
 
       <WorkflowStrip projectId={workflowProjectId} />
 
-      <div className="demo-notice"><span>{metricsStatus === 'unavailable' ? 'FIREBASE UNAVAILABLE' : 'FIREBASE METRICS'}</span> Dashboard totals use your saved Firebase projects. Sample project activity below is illustrative and is not measured scan data.</div>
+      <div className="demo-notice">
+        <span>{metricsStatus === 'unavailable' ? 'FIREBASE UNAVAILABLE' : 'FIREBASE METRICS'}</span>
+        The totals above come from the analysis runs saved in your Firebase account. The sample
+        project rows and activity below them are illustrative placeholders, not measured scan data;
+        open a project to see what its own run measured.
+      </div>
+
+      <section className="viz-panel" aria-labelledby="viz-heading">
+        <div className="viz-head">
+          <div>
+            <h2 id="viz-heading">3D visualization</h2>
+            <p>How a captured scan reads against the design: floors, stairs and facade rebuilt from measured points.</p>
+          </div>
+          <ul className="viz-legend">
+            <li><i className="legend-design" />Design model</li>
+            <li><i className="legend-cloud" />Point cloud</li>
+            <li><i className="legend-deviation" />Deviations</li>
+          </ul>
+        </div>
+        <figure className="viz-figure">
+          <img src={sectionScan} alt="Point-cloud section through a multi-storey building, showing floor slabs, staircases and window openings" loading="lazy" decoding="async" />
+          <figcaption>Reference capture <i>·</i> illustrative, not measured from your project</figcaption>
+        </figure>
+        <div className="viz-foot">
+          <span>Your own design and as-built clouds open in the project viewer.</span>
+          <Link className="subtle-link" to={workflowProjectId ? `/projects/${workflowProjectId}/point-cloud/viewer` : '/new-project'}>
+            Open the 3D viewer <ArrowRight size={14} />
+          </Link>
+        </div>
+      </section>
 
       <section className="stats-grid" aria-label="Project statistics">
         {dashboardStats.map((stat) => <AppStatCard key={stat.label} {...stat} icon={statIcons[stat.icon]} image={stat.label === 'Total projects' ? cloudImage : undefined} />)}
@@ -136,7 +169,23 @@ export default function DashboardRoute() {
       <section className="dashboard-bottom">
         <div className="quote-card"><span className="quote-mark">“</span><p>Confidence is built one verified measurement at a time.</p><span>FIELD NOTES <i>·</i> SITE TWIN AI</span></div>
         <Link to="/new-project" className="new-project-card"><span className="new-project-icon"><ScanLine size={20} /></span><span><strong>Have a new scan?</strong><small>Start a project and compare it to the design.</small></span><ArrowUpRight size={17} /></Link>
-        <div className="dashboard-progress"><span className="progress-ring">96%</span><div><strong>Project quality score</strong><small>Across completed demo analyses</small><span className="progress-line"><i /></span><small className="progress-foot">+1.2% from last month <TrendingUp size={12} /></small></div></div>
+        <div className="dashboard-progress">
+          <span className="progress-ring">
+            {metrics.averageConformance === null ? '—' : `${metrics.averageConformance.toFixed(0)}%`}
+          </span>
+          <div>
+            <strong>Points within tolerance</strong>
+            <small>
+              {metrics.averageConformance === null
+                ? 'No completed analysis is saved in your account yet'
+                : `Averaged across ${metrics.scansAnalyzed} completed ${metrics.scansAnalyzed === 1 ? 'analysis' : 'analyses'}`}
+            </small>
+            <span className="progress-line"><i style={{ width: `${metrics.averageConformance ?? 0}%` }} /></span>
+            <small className="progress-foot">
+              <TrendingUp size={12} /> Measured by the deviation stage, not an estimate
+            </small>
+          </div>
+        </div>
       </section>
     </div>
   )

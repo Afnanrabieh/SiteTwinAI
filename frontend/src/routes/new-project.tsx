@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/auth'
 import { saveFirebaseProject } from '../features/projects/firebase-projects'
 import { ArrowLeft, ArrowRight, Boxes, Building2, Check, CircleCheck, FileText, Image, Loader2, MapPin, Play, UploadCloud } from 'lucide-react'
-import sketch from '../assets/wireframe-sketch.svg'
+import constructionSketch from '../assets/images/construction-sketch-wide.webp'
 import SectionLabel from '../components/common/SectionLabel'
 import useShell from '../components/layout/use-shell'
 import { createProject } from '../features/projects/projects-store'
@@ -187,7 +187,9 @@ export default function NewProjectRoute() {
           <span><Check size={14} /> Both clouds are stored on the server, then opened in the point-cloud pipeline where preprocessing, registration and deviation detection run on them.</span>
         </div>
       </form>
-      <div className="page-sketch" style={{ backgroundImage: `url(${sketch})` }} aria-hidden="true" />
+      <figure className="page-sketch">
+        <img src={constructionSketch} alt="Architectural sketch of a modern multi-building development under construction, with tower cranes" loading="lazy" decoding="async" />
+      </figure>
     </div>
   )
 }

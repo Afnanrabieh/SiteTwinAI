@@ -25,7 +25,30 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "auth.db"
 DB_PATH = Path(os.getenv("AUTH_DB_PATH", DEFAULT_DB_PATH)).expanduser()
-SESSION_SECRET = os.getenv("AUTH_SESSION_SECRET", "change-this-session-secret-in-production")
+
+
+def _session_secret() -> str:
+    """The key that signs session tokens.
+
+    There is deliberately no literal fallback. A default written here would be
+    published with the source, and anyone holding it could mint a valid token for any
+    user id -- no password and no database access needed. When the variable is unset a
+    random per-process key is generated instead: sessions then stop working when the
+    server restarts, which is a development inconvenience rather than a way in. Set
+    AUTH_SESSION_SECRET to keep sessions valid across restarts.
+    """
+    configured = (os.getenv("AUTH_SESSION_SECRET") or "").strip()
+    if configured:
+        return configured
+    logger.warning(
+        "AUTH_SESSION_SECRET is not set; signing sessions with a random key for this "
+        "process only. Sessions will not survive a restart. Set it to a long random "
+        "value to keep them."
+    )
+    return secrets.token_urlsafe(48)
+
+
+SESSION_SECRET = _session_secret()
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7
 PBKDF2_ITERATIONS = 200_000
 

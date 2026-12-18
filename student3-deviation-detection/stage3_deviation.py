@@ -13,7 +13,7 @@ Method
   5. distance > object_distance -> object that is not in the design (furniture, equipment)
   6. reverse direction: design points with no scan point nearby -> "not observed" regions
      (could be missing construction OR just occlusion, so they are reported separately)
-Every region gets a one-line description, e.g. "קיר שהוזז כ-20 ס״מ פנימה לתוך החדר".
+Every region gets a one-line description, e.g. "Wall moved about 20 cm inward into the room".
 """
 import argparse, csv, json, os
 import numpy as np
@@ -65,9 +65,9 @@ def describe_structural(p, sd, n_mean, d_pts):
     if abs(n[2]) > 0.7:                                   # floor / ceiling
         zmid = (d_pts[:, 2].min() + d_pts[:, 2].max()) / 2
         if p[:, 2].mean() > zmid:
-            return f"תקרה {'נמוכה' if inward else 'גבוהה'} בכ-{cm} ס״מ מהתכנון"
-        return f"רצפה {'גבוהה' if inward else 'נמוכה'} בכ-{cm} ס״מ מהתכנון"
-    return f"קיר שהוזז כ-{cm} ס״מ {'פנימה לתוך החדר' if inward else 'החוצה'}"
+            return f"Ceiling about {cm} cm {'lower' if inward else 'higher'} than the design"
+        return f"Floor about {cm} cm {'higher' if inward else 'lower'} than the design"
+    return f"Wall moved about {cm} cm {'inward into the room' if inward else 'outward'}"
 
 
 # ----------------------------------------------------------------------------- region finders
@@ -115,9 +115,9 @@ def object_regions(s_pts, dist, object_distance=0.30, eps=0.2, min_points=100, m
             type="object_not_in_design", points=int(m.sum()), centroid=p.mean(0).round(3).tolist(),
             size_xyz_m=size.tolist(), mean_deviation_m=float(dist[sel[m]].mean()),
             max_abs_deviation_m=float(dist[sel[m]].max()), severity="object",
-            description=(f"אזור גדול של אובייקטים שאינם בתכנון (כמה חפצים מחוברים), גודל {size[0]:.1f}×{size[1]:.1f}×{size[2]:.1f} מ׳"
+            description=(f"Large area of objects not in the design (several connected items), size {size[0]:.1f}×{size[1]:.1f}×{size[2]:.1f} m"
                          if max(size[0], size[1]) > 3 else
-                         f"חפץ שלא קיים בתכנון (רהיט או ציוד), גודל {size[0]:.1f}×{size[1]:.1f}×{size[2]:.1f} מ׳")))
+                         f"Object not in the design (furniture or equipment), size {size[0]:.1f}×{size[1]:.1f}×{size[2]:.1f} m")))
     return regions
 
 
@@ -138,7 +138,7 @@ def unobserved_regions(d_pts, s_pts, missing_distance=0.15, eps=0.2, min_points=
             size_xyz_m=(p.max(0) - p.min(0)).round(3).tolist(),
             mean_deviation_m=float(d_to_scan[miss][m].mean()),
             max_abs_deviation_m=float(d_to_scan[miss][m].max()), severity="check_occlusion",
-            description="חלק מהתכנון שאין לו נקודות בסריקה (הסתרה או חוסר בבנייה)"))
+            description="Part of the design with no scan points (occlusion or missing construction)"))
     return regions, core, miss
 
 

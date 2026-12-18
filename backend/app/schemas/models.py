@@ -335,4 +335,102 @@ class DeviationRequest(BaseModel):
     projectId: str | None = Field(default=None, max_length=128)
 
 
+# --- A whole-pipeline analysis run -------------------------------------------------
+# One run of preprocessing, then registration, then deviation detection, over the two
+# clouds a project uploaded. Nothing new is measured here: every figure below is either
+# carried through from one of those three stages unchanged or converted into another
+# unit, and the conversion is named where it happens.
+
+AnalysisStatus = Literal["running", "completed", "failed"]
+AnalysisStageName = Literal["preprocessing", "registration", "deviation"]
+
+
+class AnalysisStageOutcome(BaseModel):
+    """What happened to one stage of a run, whether or not it finished."""
+
+    stage: AnalysisStageName
+    status: Literal["completed", "failed", "skipped"]
+    startedAt: str
+    completedAt: str | None = None
+    seconds: float | None = None
+    # The module's own diagnosis when the stage failed, and why a stage was skipped.
+    # Null when the stage completed.
+    error: str | None = None
+
+
+class AnalysisArtifact(BaseModel):
+    """A file one of the stages wrote, named by where it sits in the workspace.
+
+    Point clouds, heatmaps and cluster tables stay on the backend's disk; only this
+    reference travels, so no large binary is ever written to Firestore.
+    """
+
+    name: str
+    filename: str
+    sizeBytes: int
+    stage: AnalysisStageName
+
+
+class AnalysisMetrics(BaseModel):
+    """The headline figures of a completed run.
+
+    Each is read straight from the deviation summary or the registration result, with
+    the unit conversions named: metres become millimetres by a factor of 1000, and
+    ``maxDeviationMm`` is the largest ``maxAbsDeviationM`` among the regions the module
+    classified as structural deviations, so furniture and unobserved surfaces do not set
+    it. It is null when the run found no structural deviation at all, because the
+    largest of nothing is not zero.
+    """
+
+    toleranceM: float
+    withinTolerancePercent: float
+    structuralDeviationPercent: float
+    meanDeviationMm: float
+    medianDeviationMm: float
+    p95DeviationMm: float
+    maxDeviationMm: float | None = None
+    deviatingRegions: int
+    objectRegions: int
+    notObservedRegions: int
+    scanPointsAnalyzed: int
+    designPoints: int
+    pointsCompared: int
+    registrationMethod: RegistrationMethod
+    registrationFitnessBefore: float
+    registrationFitnessAfter: float
+    registrationRmseMm: float | None = None
+    # Surfaced so a run whose alignment fits worse than no alignment is never read as a
+    # success. See RegistrationVerdict.
+    registrationImproved: bool
+
+
+class AnalysisRun(BaseModel):
+    runId: str
+    datasetId: str
+    projectId: str
+    status: AnalysisStatus
+    startedAt: str
+    completedAt: str | None = None
+    totalSeconds: float | None = None
+    stages: list[AnalysisStageOutcome] = []
+    # The stage that stopped the run, and the error it raised, on a failed run only.
+    failedStage: AnalysisStageName | None = None
+    error: str | None = None
+    preprocessing: PreprocessingResult | None = None
+    registration: RegistrationResult | None = None
+    deviation: DeviationResult | None = None
+    metrics: AnalysisMetrics | None = None
+    artifacts: list[AnalysisArtifact] = []
+    firebase: FirebaseSyncStatus | None = None
+
+
+class AnalysisRequest(BaseModel):
+    """Options for a whole-pipeline run; each stage keeps its own existing contract."""
+
+    projectId: str | None = Field(default=None, max_length=128)
+    preprocessing: PreprocessingRequest = Field(default_factory=PreprocessingRequest)
+    registration: RegistrationRequest = Field(default_factory=RegistrationRequest)
+    deviation: DeviationRequest = Field(default_factory=DeviationRequest)
+
+
 DatasetState.model_rebuild()

@@ -9,8 +9,9 @@ import { collection, getDocs, limit, query } from 'firebase/firestore'
 import { db } from '../auth/firebase'
 import { getFirebaseUid } from './firebase-projects'
 import type {
-  DeviationParameters, DeviationSummary, FirebaseArtifact, RegistrationMetrics,
-  RegistrationMethod, RegistrationVerdict, TransformationMagnitude,
+  AnalysisArtifact, AnalysisMetrics, AnalysisStageName, AnalysisStageOutcome,
+  AnalysisStatus, DeviationParameters, DeviationRegion, DeviationSummary, FirebaseArtifact,
+  RegistrationMetrics, RegistrationMethod, RegistrationVerdict, TransformationMagnitude,
 } from '../../types/project'
 
 /** Projects scanned per read, and runs per project. Enough for a session's history. */
@@ -26,7 +27,50 @@ interface SyncedRunBase {
   artifacts: FirebaseArtifact[]
 }
 
+/**
+ * A whole-pipeline run as the backend published it.
+ *
+ * Unlike a stage run, this document is written twice: once when the run starts, so a
+ * page can see that an analysis is in flight, and once when it ends. A run with
+ * `status: 'running'` therefore has no `completedAt` and no metrics, and a run with
+ * `status: 'failed'` has no metrics either -- a run that measured nothing has nothing
+ * to report, and the UI must never fill that in.
+ *
+ * The document is narrower than the run the API returns: it holds the metrics, the stage
+ * history, the regions and the parameters they were measured with. The clouds, the
+ * per-cloud preprocessing tables and the transformation matrix stay on the backend's disk
+ * and in Cloud Storage, referenced by name. See `analysis_document` in
+ * `backend/app/services/firebase_sync.py`.
+ */
+export interface SyncedAnalysisRun {
+  id: string
+  stage: 'analysis'
+  runId: string
+  projectId: string
+  datasetId: string
+  status: AnalysisStatus
+  startedAt: string
+  completedAt: string | null
+  totalSeconds: number | null
+  stages: AnalysisStageOutcome[]
+  failedStage: AnalysisStageName | null
+  error: string | null
+  metrics: AnalysisMetrics | null
+  /** The deviation regions this run measured, as the module classified them. */
+  regions: DeviationRegion[]
+  /** The tolerance and clustering settings the regions were measured with. */
+  parameters: DeviationParameters | null
+  /** The files the run wrote, as the backend referenced them on its own disk. */
+  references: AnalysisArtifact[]
+  /** The same files in Cloud Storage, when a bucket is configured. */
+  artifacts: FirebaseArtifact[]
+  /** True when the run held more regions than one Firestore document can carry. */
+  regionsTruncated: boolean
+  syncedAt: string | null
+}
+
 export type SyncedRun =
+  | SyncedAnalysisRun
   | (SyncedRunBase & {
       stage: 'registration'
       method: RegistrationMethod
@@ -48,8 +92,56 @@ function asArtifacts(value: unknown): FirebaseArtifact[] {
   return Array.isArray(value) ? (value as FirebaseArtifact[]) : []
 }
 
+function asReferences(value: unknown): AnalysisArtifact[] {
+  return Array.isArray(value) ? (value as AnalysisArtifact[]) : []
+}
+
+/**
+ * One analysis document, or null when it is not one.
+ *
+ * `metrics` is only accepted from a run that says it completed. A document that claims
+ * to be running or failed but carries figures anyway is read as having none, so a
+ * half-written run can never be shown as a result.
+ */
+function toAnalysisRun(
+  id: string,
+  projectId: string,
+  data: Record<string, unknown>,
+): SyncedAnalysisRun | null {
+  if (data.stage !== 'analysis') return null
+  const status = data.status
+  if (status !== 'running' && status !== 'completed' && status !== 'failed') return null
+  const startedAt = typeof data.startedAt === 'string' ? data.startedAt : ''
+  if (!startedAt) return null
+
+  return {
+    id,
+    stage: 'analysis',
+    runId: typeof data.runId === 'string' ? data.runId : id,
+    projectId,
+    datasetId: typeof data.datasetId === 'string' ? data.datasetId : projectId,
+    status,
+    startedAt,
+    completedAt: typeof data.completedAt === 'string' ? data.completedAt : null,
+    totalSeconds: typeof data.totalSeconds === 'number' ? data.totalSeconds : null,
+    stages: Array.isArray(data.stages) ? (data.stages as AnalysisStageOutcome[]) : [],
+    failedStage: (typeof data.failedStage === 'string' ? data.failedStage : null) as AnalysisStageName | null,
+    error: typeof data.error === 'string' ? data.error : null,
+    metrics: status === 'completed' && data.metrics ? (data.metrics as AnalysisMetrics) : null,
+    regions: Array.isArray(data.regions) ? (data.regions as DeviationRegion[]) : [],
+    parameters: (data.parameters ?? null) as DeviationParameters | null,
+    references: asReferences(data.references),
+    artifacts: asArtifacts(data.artifacts),
+    regionsTruncated: data.regionsTruncated === true,
+    syncedAt: typeof data.syncedAt === 'string' ? data.syncedAt : null,
+  }
+}
+
 /** Only documents that carry the fields a stage needs are returned. */
 function toRun(id: string, projectId: string, data: Record<string, unknown>): SyncedRun | null {
+  const analysis = toAnalysisRun(id, projectId, data)
+  if (analysis) return analysis
+
   const base: SyncedRunBase = {
     id,
     projectId,
@@ -101,5 +193,31 @@ export async function getSyncedRuns(userId: string): Promise<SyncedRun[]> {
       .filter((run): run is SyncedRun => run !== null)
   }))
 
-  return perProject.flat().sort((a, b) => b.completedAt.localeCompare(a.completedAt))
+  return perProject.flat().sort((a, b) => runTime(b).localeCompare(runTime(a)))
+}
+
+/** When a run happened, for ordering: a run still in flight is ordered by its start. */
+export function runTime(run: SyncedRun): string {
+  return run.stage === 'analysis' ? run.completedAt ?? run.startedAt : run.completedAt
+}
+
+/**
+ * Every whole-pipeline run published for one project, newest first.
+ *
+ * This is what a project page reads when it is reopened: the saved analysis comes from
+ * Firestore, so a run started on one machine is visible on another. Reading one
+ * project's own subcollection keeps firestore.rules sufficient and needs no index.
+ */
+export async function getProjectAnalysisRuns(
+  userId: string,
+  projectId: string,
+): Promise<SyncedAnalysisRun[]> {
+  const uid = getFirebaseUid(userId)
+  const snapshot = await getDocs(
+    query(collection(db, 'users', uid, 'projects', projectId, 'runs'), limit(RUN_LIMIT)),
+  )
+  return snapshot.docs
+    .map((run) => toAnalysisRun(run.id, projectId, run.data()))
+    .filter((run): run is SyncedAnalysisRun => run !== null)
+    .sort((a, b) => (b.completedAt ?? b.startedAt).localeCompare(a.completedAt ?? a.startedAt))
 }

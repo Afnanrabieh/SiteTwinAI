@@ -4,9 +4,9 @@
 
 - `frontend/src/routes/`: route-level pages and shared root shell. The dashboard is `/`; the project workspace is `/projects/:projectId`; New Project, Reports / History, and Settings are sibling routes.
 - `frontend/src/components/app/`: responsive sidebar, page header, notifications, profile menu, toast, and shared UI elements.
-- `frontend/src/components/workspace/`: lazily loaded Three.js / React Three Fiber views — the simulated comparison preview, and the point-cloud viewer that draws real stored clouds.
-- `frontend/src/lib/`: dashboard sample data, local demo project/report store, deterministic analysis preview, and PDF report generator.
-- `frontend/src/services/api.ts`: REST client contracts for future backend integration.
+- `frontend/src/components/workspace/`: lazily loaded Three.js / React Three Fiber views that draw the real stored clouds — the before-and-after comparison on the preprocessing page, and the point-cloud viewer.
+- `frontend/src/features/analysis/`: reading a project's saved analysis run (`project-analysis.ts`), and the PDF written from one completed run's own figures.
+- `frontend/src/services/api.ts`: the REST client for the FastAPI backend, including the whole-pipeline analysis endpoint.
 - `backend/`: FastAPI HTTP API with route, schema, and service modules. Each stage has an adapter that calls a student's Open3D module rather than reimplementing it: `app/services/preprocessing.py`, `app/services/registration.py` and `app/services/deviation_detection.py`. `app/services/firebase_sync.py` publishes a completed run to Firebase.
 - `student1-data-preprocessing/`: the validated preprocessing package and its own tests; the backend imports it from there.
 - `registration/`: FPFH, RANSAC and ICP alignment.
@@ -17,7 +17,7 @@
 
 The dashboard ships with 12 **illustrative** sample projects. The browser demo stores newly created project metadata and report-history entries in `localStorage`; selected upload file contents are neither persisted nor sent. These demo records are separate from FastAPI. The backend keeps project state in process memory; the legacy `/api/projects/{id}/uploads/...` endpoints return metadata receipts and are not stored. Point-cloud datasets are the exception: they are written under `backend/data/pointcloud/{dataset_id}/` (gitignored) so every stage and the viewer read the same bytes. Restarting the backend clears in-memory state.
 
-Completed registration and deviation runs outlive that workspace: `app/services/firebase_sync.py` writes each one to Firestore under `users/{uid}/projects/{projectId}/runs/{runId}`, and uploads the files it produced to Cloud Storage when `FIREBASE_STORAGE_BUCKET` is set. The Reports page reads them back through `frontend/src/features/projects/firebase-runs.ts`, which is what makes a run visible on a machine other than the one it ran on. Publishing is optional and never fails a run: when it is not configured, or the request carries no session, the run still returns its measurements and its `firebase` status says why nothing was stored. `firestore.rules` scopes both the project documents and their `runs` subcollection to the owning user.
+Completed runs outlive that workspace: `app/services/firebase_sync.py` writes each one to Firestore under `users/{uid}/projects/{projectId}/runs/{runId}`, and uploads the files it produced to Cloud Storage when `FIREBASE_STORAGE_BUCKET` is set. A single stage run is written once, after it succeeds. A whole-pipeline run (`POST /api/pointcloud/{dataset_id}/analysis`) is written twice under one document id: as `status: "running"` when it starts, then with its measurements or the stage that stopped it. The project document carries a run's measured figures only when that run completed, so a failed attempt records that it failed and leaves the last successful run's numbers in place. The Reports page reads them back through `frontend/src/features/projects/firebase-runs.ts`, which is what makes a run visible on a machine other than the one it ran on. Publishing is optional and never fails a run: when it is not configured, or the request carries no session, the run still returns its measurements and its `firebase` status says why nothing was stored. `firestore.rules` scopes both the project documents and their `runs` subcollection to the owning user.
 
 ## Processing boundaries
 
@@ -61,11 +61,16 @@ against a bad alignment describe the alignment rather than the building. No accu
 reported anywhere: a real scan has no known correct transformation to measure against, and the
 synthetic self-test that does (`APPLY_TEST_TRANSFORMATION`) is deliberately not run by the API.
 
-Clustering beyond the deviation module's own DBSCAN pass, and formal reporting, are still
-placeholders. The frontend analysis screen at `/projects/:projectId` and its PDF export still use
-deterministic demo values to illustrate the planned experience and are labeled as simulated; they
-do not represent measured scan results. The measured pipeline lives under
-`/projects/:projectId/point-cloud`.
+Clustering is the deviation module's own DBSCAN pass over the points outside tolerance; it is
+part of stage 4 rather than a stage of its own, and its output is `DeviationResult.regions`.
+
+The analysis screen at `/projects/:projectId` shows one whole-pipeline run and nothing else. It
+reads the saved run from Firestore, falling back to the backend's own copy, and distinguishes four
+states: not analysed, running, completed and failed. A project with no run shows no figures, a run
+that failed shows the stage that stopped it and the module's message, and neither substitutes a
+figure of its own. The stage-by-stage pipeline remains at `/projects/:projectId/point-cloud`, and
+the 12 sample projects on the dashboard stay illustrative placeholders, labelled as such; opening
+one shows that it has not been analysed rather than inventing an analysis for it.
 
 ## Route and navigation conventions
 

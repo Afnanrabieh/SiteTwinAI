@@ -47,7 +47,7 @@ function RegionRow({ region }: { region: DeviationRegion }) {
         <strong>{REGION_TYPE_LABELS[region.type]}</strong>
         <small>#{region.id} · {formatCount(region.points)} points</small>
       </td>
-      <td lang="he" dir="auto" className="region-description">{region.description}</td>
+      <td dir="auto" className="region-description">{region.description}</td>
       <td>
         <strong className={region.severity === 'major' ? 'critical-value' : undefined}>
           {formatCentimetres(Math.abs(region.meanDeviationM))}

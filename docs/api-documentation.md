@@ -11,8 +11,11 @@ The backend runs independently at `http://127.0.0.1:8001`. Interactive documenta
 | POST | `/api/projects` | Create a project |
 | POST | `/api/projects/{project_id}/uploads/design` | Receive a design multipart upload without persistence |
 | POST | `/api/projects/{project_id}/uploads/as-built` | Receive an as-built multipart upload without persistence |
-| POST | `/api/projects/{project_id}/analysis` | Return `501 Not Implemented` |
-| GET | `/api/projects/{project_id}/analysis` | Return `501` until real results exist |
+
+These are the foundation's non-persistent contracts and are not what the web app uses. The
+real uploads and the real analysis are the point-cloud endpoints below; the `501` analysis
+stub that used to sit here has been replaced by
+`POST /api/pointcloud/{dataset_id}/analysis`.
 
 ## Point-cloud datasets
 
@@ -34,6 +37,8 @@ else is rejected with `400`. The frontend derives it from the project id.
 | GET | `/api/pointcloud/{dataset_id}/preprocessing` | The last completed report, or `404` |
 | POST | `/api/pointcloud/{dataset_id}/registration` | Align the preprocessed scan onto the preprocessed design; return the measured report |
 | GET | `/api/pointcloud/{dataset_id}/registration` | The last completed alignment, or `404` |
+| POST | `/api/pointcloud/{dataset_id}/analysis` | Run all three stages in order as one recorded run; return its measurements or the stage that failed |
+| GET | `/api/pointcloud/{dataset_id}/analysis` | The latest run, in whatever state it ended, or `404` |
 | POST | `/api/pointcloud/{dataset_id}/deviation` | Compare the aligned scan with the design; return the measured regions |
 | GET | `/api/pointcloud/{dataset_id}/deviation` | The last completed comparison, or `404` |
 | GET | `/api/pointcloud/{dataset_id}/deviation/heatmap` | The module's interactive heatmap, as a self-contained HTML page |
@@ -72,13 +77,45 @@ exactly that. `verdict.improved` is false in that case, and no accuracy figure i
 reported anywhere, because a real scan has no known correct transformation to measure
 against.
 
+### Whole-pipeline analysis runs
+
+`POST /api/pointcloud/{dataset_id}/analysis` runs preprocessing, then registration, then
+deviation detection over the stored pair, and records the result as one run. It adds no
+processing: each stage is the same code the stage endpoints above run, so there is one
+place where each stage is executed, validated and recorded.
+
+The response is an `AnalysisRun`: `runId`, `status` (`running`, `completed` or `failed`),
+`startedAt` and `completedAt`, a `stages` list with each stage's own measured time, the
+three stage results unchanged, a `metrics` object restating their headline figures, and an
+`artifacts` list naming the files the run wrote. The files stay in the dataset workspace;
+only their names and sizes travel.
+
+Every figure in `metrics` is read from the deviation summary or the registration result.
+The only arithmetic is metres to millimetres and one maximum: `maxDeviationMm` is the
+largest `maxAbsDeviationM` among the regions the module classified as structural
+deviations, so objects standing in the room and surfaces the scan never saw do not set it.
+It is `null` when the run classified none — the largest of nothing is not zero.
+
+A stage that raises does not raise out of the endpoint. The run is recorded as `failed`
+with `failedStage` and the module's own message, returned with HTTP `200`, and `metrics` is
+`null`: starting the analysis succeeded, the analysis did not. A missing or unreadable
+input is different — that is a precondition, refused with `409`, and no run is recorded for
+it. A run already in flight for the dataset is refused with `409`; a run older than six
+hours is treated as abandoned so a killed process cannot block the project for good.
+
 ### Firebase publishing
 
-A completed registration or deviation run is published to the signed-in user's Firebase
-project: the measurements to Firestore at `users/{uid}/projects/{projectId}/runs/{runId}`,
-and the files it produced to Cloud Storage when `FIREBASE_STORAGE_BUCKET` is set. Send the
-session token as `Authorization: Bearer <token>` and the project id in the request body
-as `projectId`.
+A completed registration or deviation run, and every whole-pipeline run, is published to
+the signed-in user's Firebase project: the measurements to Firestore at
+`users/{uid}/projects/{projectId}/runs/{runId}`, and the files it produced to Cloud Storage
+when `FIREBASE_STORAGE_BUCKET` is set. Send the session token as
+`Authorization: Bearer <token>` and the project id in the request body as `projectId`.
+
+A whole-pipeline run is published twice: once as `status: "running"` when it starts, so a
+page can see that an analysis is in flight, and once when it ends, under the same document
+id. The project document the dashboard lists is updated with a run's measured figures only
+when that run completed; a failed run records `lastAnalysisStatus` and `lastAnalysisError`
+and leaves the last successful run's numbers where they were.
 
 Publishing is optional and never fails a run. The response's `firebase` field says
 whether anything was stored, what the document path is, which artifacts were uploaded

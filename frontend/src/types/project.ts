@@ -22,23 +22,6 @@ export interface UploadReceipt {
   note: string
 }
 
-export type AnalysisStatus = 'queued' | 'processing' | 'completed' | 'failed'
-export type DeviationSeverity = 'low' | 'medium' | 'high' | 'critical'
-
-export interface Deviation {
-  id: string
-  distanceMeters: number
-  severity: DeviationSeverity
-  position: [number, number, number]
-}
-
-export interface Analysis {
-  id: string
-  projectId: string
-  status: AnalysisStatus
-  createdAt: string
-  deviations: Deviation[]
-}
 
 // --- Point-cloud dataset workspace ------------------------------------------------
 // Mirrors app/schemas/models.py. Every value here is measured by the backend
@@ -331,4 +314,88 @@ export interface DeviationOptions {
   voxelSize: number
   minRegionPoints: number
   projectId?: string
+}
+
+// --- A whole-pipeline analysis run --------------------------------------------------
+// Mirrors the AnalysisRun contract in app/schemas/models.py. One run is preprocessing,
+// then registration, then deviation detection, over the two clouds a project uploaded.
+// Every figure is carried through from one of those three stages; the only arithmetic
+// the backend does here is converting metres to millimetres and taking one maximum over
+// the regions the deviation module itself classified as structural.
+
+/** A run is announced before it finishes, so "running" is a state the UI can see. */
+export type AnalysisStatus = 'running' | 'completed' | 'failed'
+export type AnalysisStageName = 'preprocessing' | 'registration' | 'deviation'
+
+export interface AnalysisStageOutcome {
+  stage: AnalysisStageName
+  status: 'completed' | 'failed' | 'skipped'
+  startedAt: string
+  completedAt: string | null
+  seconds: number | null
+  /** The module's own diagnosis when the stage failed; null when it completed. */
+  error: string | null
+}
+
+/** A file a stage wrote. The bytes stay on the backend's disk; only this reference travels. */
+export interface AnalysisArtifact {
+  name: string
+  filename: string
+  sizeBytes: number
+  stage: AnalysisStageName
+}
+
+export interface AnalysisMetrics {
+  toleranceM: number
+  withinTolerancePercent: number
+  structuralDeviationPercent: number
+  meanDeviationMm: number
+  medianDeviationMm: number
+  p95DeviationMm: number
+  /**
+   * The largest structural deviation, or null when the run classified none. Objects
+   * standing in the room and surfaces the scan never saw do not set it, and null is not
+   * zero: the largest of nothing is not a perfect build.
+   */
+  maxDeviationMm: number | null
+  deviatingRegions: number
+  objectRegions: number
+  notObservedRegions: number
+  scanPointsAnalyzed: number
+  designPoints: number
+  pointsCompared: number
+  registrationMethod: RegistrationMethod
+  registrationFitnessBefore: number
+  registrationFitnessAfter: number
+  registrationRmseMm: number | null
+  /** False when the alignment fits worse than no alignment; never hidden. */
+  registrationImproved: boolean
+}
+
+export interface AnalysisRun {
+  runId: string
+  datasetId: string
+  projectId: string
+  status: AnalysisStatus
+  startedAt: string
+  completedAt: string | null
+  totalSeconds: number | null
+  stages: AnalysisStageOutcome[]
+  /** The stage that stopped the run, and its error. Both null unless the run failed. */
+  failedStage: AnalysisStageName | null
+  error: string | null
+  preprocessing: PreprocessingResult | null
+  registration: RegistrationResult | null
+  deviation: DeviationResult | null
+  /** Null on a run that did not complete: a failed run measured no headline figures. */
+  metrics: AnalysisMetrics | null
+  artifacts: AnalysisArtifact[]
+  firebase: FirebaseSyncStatus | null
+}
+
+export interface AnalysisOptions {
+  projectId?: string
+  preprocessing?: Partial<PreprocessingOptions>
+  registration?: Partial<RegistrationOptions>
+  deviation?: Partial<DeviationOptions>
 }

@@ -68,7 +68,13 @@ def _metadata_path(dataset_id: str) -> Path:
 
 
 def empty_metadata() -> dict[str, Any]:
-    return {"inputs": {}, "preprocessing": None, "registration": None, "deviation": None}
+    return {
+        "inputs": {},
+        "preprocessing": None,
+        "registration": None,
+        "deviation": None,
+        "analysis": None,
+    }
 
 
 def read_metadata(dataset_id: str) -> dict[str, Any]:
@@ -181,6 +187,24 @@ def record_deviation(dataset_id: str, summary: dict[str, Any] | None) -> None:
     data = read_metadata(dataset_id)
     data["deviation"] = summary
     write_metadata(dataset_id, data)
+
+
+def record_analysis(dataset_id: str, run: dict[str, Any] | None) -> None:
+    """Store the latest whole-pipeline run, whatever became of it.
+
+    One record is kept, and it is the most recent attempt: a run in flight is written
+    here as ``running`` so a second request can be refused, and a failed run replaces it
+    with the error. The stage results it produced are not stored here -- those stay in
+    ``preprocessing``, ``registration`` and ``deviation``, written by the stages
+    themselves -- so a failed run leaves whatever the stages before it measured intact.
+    """
+    data = read_metadata(dataset_id)
+    data["analysis"] = run
+    write_metadata(dataset_id, data)
+
+
+def read_analysis(dataset_id: str) -> dict[str, Any] | None:
+    return read_metadata(dataset_id).get("analysis")
 
 
 def input_entry(dataset_id: str, kind: str) -> dict[str, Any] | None:

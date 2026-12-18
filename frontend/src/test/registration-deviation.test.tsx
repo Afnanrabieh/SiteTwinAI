@@ -116,13 +116,13 @@ const deviation: DeviationResult = {
       id: 4, type: 'extra_or_displaced', severity: 'major', points: 9331,
       centroid: [7.232, 28.203, 179.781], sizeXyzM: [0.273, 0.675, 2.999],
       meanDeviationM: 0.195, maxAbsDeviationM: 0.2943,
-      description: 'קיר שהוזז כ-23 ס״מ פנימה לתוך החדר',
+      description: 'Wall moved about 23 cm inward into the room',
     },
     {
       id: 9, type: 'object_not_in_design', severity: 'object', points: 1176,
       centroid: [11.006, 28.872, 178.715], sizeXyzM: [0.39, 0.768, 0.524],
       meanDeviationM: 0.4211, maxAbsDeviationM: 0.6503,
-      description: 'חפץ שלא קיים בתכנון (רהיט או ציוד), גודל 0.4×0.8×0.5 מ׳',
+      description: 'Object not in the design (furniture or equipment), size 0.4×0.8×0.5 m',
     },
   ],
   designFile: 'design_processed.ply', alignedFile: 'aligned_source.ply',
@@ -258,8 +258,8 @@ describe('deviation page', () => {
     pointCloud.state.mockResolvedValue({ ...baseState, registration, deviation })
     renderAt('/projects/prj-001/point-cloud/deviation')
 
-    expect(await screen.findByText('קיר שהוזז כ-23 ס״מ פנימה לתוך החדר')).toBeInTheDocument()
-    const row = within(screen.getByRole('row', { name: /קיר שהוזז/ }))
+    expect(await screen.findByText('Wall moved about 23 cm inward into the room')).toBeInTheDocument()
+    const row = within(screen.getByRole('row', { name: /Wall moved about/ }))
     expect(row.getByText('Major')).toBeInTheDocument()
     expect(row.getByText('Extra or displaced material')).toBeInTheDocument()
     expect(row.getByText(/9,331 points/)).toBeInTheDocument()

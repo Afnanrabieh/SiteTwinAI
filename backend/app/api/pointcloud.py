@@ -21,6 +21,7 @@ its ``firebase`` status why nothing was stored.
 from __future__ import annotations
 
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -29,6 +30,8 @@ from fastapi.responses import FileResponse
 
 from app.api.auth import session_user_id
 from app.schemas.models import (
+    AnalysisRequest,
+    AnalysisRun,
     DatasetInputs,
     DatasetState,
     DeviationRequest,
@@ -38,6 +41,7 @@ from app.schemas.models import (
     RegistrationRequest,
     RegistrationResult,
 )
+from app.services import analysis_runs
 from app.services import dataset_storage as storage
 from app.services import deviation_detection, firebase_sync, preprocessing, registration
 
@@ -166,8 +170,18 @@ def _publish(
     dataset_id: str,
     summary: dict,
     artifacts: dict[str, Path],
+    *,
+    publish: bool = True,
 ) -> dict:
-    """Attach the outcome of publishing this run to Firebase. Never fails the run."""
+    """Attach the outcome of publishing this run to Firebase. Never fails the run.
+
+    ``publish=False`` is for a stage run as part of a whole-pipeline analysis, which
+    publishes itself as one document. The status is then left null, which says that this
+    stage was not published on its own -- not that publishing was unavailable.
+    """
+    if not publish:
+        summary["firebase"] = None
+        return summary
     summary["firebase"] = firebase_sync.sync_run(
         user_id=session_user_id(authorization),
         project_id=project_id or dataset_id,
@@ -255,8 +269,11 @@ def run_preprocessing(
     dataset_id: str = DatasetId,
 ) -> PreprocessingResult:
     """Run voxel downsampling and statistical outlier removal on the stored pair."""
-    dataset_id = _checked_id(dataset_id)
-    options = payload or PreprocessingRequest()
+    return _preprocessing(_checked_id(dataset_id), payload or PreprocessingRequest())
+
+
+def _preprocessing(dataset_id: str, options: PreprocessingRequest) -> PreprocessingResult:
+    """The preprocessing run itself, so an analysis run and the endpoint share one path."""
     entries = {kind: storage.input_entry(dataset_id, kind) for kind in storage.KINDS}
     missing = [kind for kind, entry in entries.items() if entry is None]
     if missing:
@@ -433,8 +450,17 @@ def run_registration(
     fitness and inlier RMSE before and after alignment, scored the same way within a
     run, so a result that fits worse than no alignment is visible rather than hidden.
     """
-    dataset_id = _checked_id(dataset_id)
-    options = payload or RegistrationRequest()
+    return _registration(_checked_id(dataset_id), payload or RegistrationRequest(), authorization)
+
+
+def _registration(
+    dataset_id: str,
+    options: RegistrationRequest,
+    authorization: str | None,
+    *,
+    publish: bool = True,
+) -> RegistrationResult:
+    """The registration run itself, so an analysis run and the endpoint share one path."""
     if not registration.available(options.method):
         raise HTTPException(
             status_code=503,
@@ -478,7 +504,9 @@ def run_registration(
         }.items()
         if path is not None
     }
-    summary = _publish("registration", authorization, options.projectId, dataset_id, summary, artifacts)
+    summary = _publish(
+        "registration", authorization, options.projectId, dataset_id, summary, artifacts, publish=publish
+    )
     storage.record_registration(dataset_id, summary)
     return RegistrationResult(**summary)
 
@@ -509,8 +537,17 @@ def run_deviation(
     never observed are reported separately from regions that deviate, because an unseen
     surface may be occlusion rather than missing construction.
     """
-    dataset_id = _checked_id(dataset_id)
-    options = payload or DeviationRequest()
+    return _deviation(_checked_id(dataset_id), payload or DeviationRequest(), authorization)
+
+
+def _deviation(
+    dataset_id: str,
+    options: DeviationRequest,
+    authorization: str | None,
+    *,
+    publish: bool = True,
+) -> DeviationResult:
+    """The deviation run itself, so an analysis run and the endpoint share one path."""
     if not deviation_detection.available():
         raise HTTPException(
             status_code=503,
@@ -564,7 +601,9 @@ def run_deviation(
         }.items()
         if path is not None
     }
-    summary = _publish("deviation", authorization, options.projectId, dataset_id, summary, artifacts)
+    summary = _publish(
+        "deviation", authorization, options.projectId, dataset_id, summary, artifacts, publish=publish
+    )
     storage.record_deviation(dataset_id, summary)
     return DeviationResult(**summary)
 
@@ -602,3 +641,168 @@ def get_deviation_clusters(dataset_id: str = DatasetId) -> FileResponse:
     dataset_id = _checked_id(dataset_id)
     path = _deviation_artifact(dataset_id, "clustersFile", "This run wrote no cluster table.")
     return FileResponse(path, media_type="text/csv", filename=path.name)
+
+
+# --- A whole-pipeline analysis run --------------------------------------------------
+#
+# The three endpoints above each run one stage and are what the workspace pages use. A
+# project page needs one button instead, so this runs all three in order over the clouds
+# the project uploaded, and keeps a single record of what happened. It calls the stage
+# endpoints above rather than the processing modules, so there is exactly one place where
+# each stage is run, validated and recorded.
+#
+# A stage that raises does not raise out of here. The run is recorded as failed, with the
+# stage that stopped it and the module's own message, and returned with that status: the
+# request to start an analysis succeeded, the analysis did not, and those are different
+# things. The stages that did finish keep their results, and the last run that completed
+# keeps its figures in Firebase.
+
+#: A run holds a lock on its dataset while it is in flight. If the server is killed
+#: mid-run the lock would otherwise never be released, so one older than this is treated
+#: as abandoned rather than leaving the project permanently unable to start an analysis.
+ANALYSIS_STALE_SECONDS = 6 * 60 * 60
+
+
+def _run_is_in_flight(record: dict | None) -> bool:
+    if not record or record.get("status") != "running":
+        return False
+    try:
+        started = datetime.fromisoformat(str(record["startedAt"]))
+    except (KeyError, TypeError, ValueError):
+        return False
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - started).total_seconds() < ANALYSIS_STALE_SECONDS
+
+
+@router.get("/{dataset_id}/analysis", response_model=AnalysisRun)
+def get_analysis(dataset_id: str = DatasetId) -> AnalysisRun:
+    """The latest whole-pipeline run for this dataset, in whatever state it ended."""
+    dataset_id = _checked_id(dataset_id)
+    record = storage.read_analysis(dataset_id)
+    if not record:
+        raise HTTPException(
+            status_code=404, detail="No analysis has been started for this dataset."
+        )
+    return AnalysisRun(**record)
+
+
+@router.post("/{dataset_id}/analysis", response_model=AnalysisRun)
+def run_analysis(
+    payload: AnalysisRequest | None = None,
+    dataset_id: str = DatasetId,
+    authorization: str | None = Header(default=None),
+) -> AnalysisRun:
+    """Run preprocessing, registration and deviation detection over the stored pair."""
+    dataset_id = _checked_id(dataset_id)
+    options = payload or AnalysisRequest()
+    project_id = options.projectId or dataset_id
+
+    if _run_is_in_flight(storage.read_analysis(dataset_id)):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "An analysis is already running for this project. Wait for it to finish "
+                "before starting another."
+            ),
+        )
+
+    # An invalid token is rejected here, before anything runs, rather than producing a
+    # run that cannot be attributed to anyone.
+    user_id = session_user_id(authorization)
+
+    run_id = analysis_runs.new_run_id()
+    started_at = analysis_runs.now()
+    record = analysis_runs.start_record(run_id, dataset_id, project_id, started_at)
+    record["firebase"] = firebase_sync.start_analysis(
+        user_id=user_id,
+        project_id=project_id,
+        dataset_id=dataset_id,
+        run_id=run_id,
+        started_at=started_at,
+    )
+    storage.record_analysis(dataset_id, record)
+
+    def fail(stage: str, detail: str, stage_started: str) -> AnalysisRun:
+        failed = analysis_runs.failed_record(record, stage=stage, error=detail)
+        failed["stages"] = [
+            *record["stages"],
+            analysis_runs.stage_outcome(stage, started_at=stage_started, status="failed", error=detail),
+        ]
+        failed["firebase"] = firebase_sync.finish_analysis(
+            user_id=user_id,
+            project_id=project_id,
+            dataset_id=dataset_id,
+            run_id=run_id,
+            record=failed,
+        )
+        storage.record_analysis(dataset_id, failed)
+        return AnalysisRun(**failed)
+
+    # Each stage is the endpoint above, called with no authorization header on purpose:
+    # the run publishes itself as one document, so the stages do not each publish their
+    # own copy of the same measurements.
+    stage_started = analysis_runs.now()
+    try:
+        preprocessed = _preprocessing(dataset_id, options.preprocessing)
+    except HTTPException:
+        # A missing or unreadable input is a precondition, not a failed analysis: there
+        # is nothing to measure, so the run is removed rather than recorded as a result.
+        storage.record_analysis(dataset_id, None)
+        raise
+    record["preprocessing"] = preprocessed.model_dump()
+    record["stages"].append(
+        analysis_runs.stage_outcome(
+            "preprocessing",
+            started_at=stage_started,
+            status="completed",
+            seconds=preprocessed.totalSeconds,
+        )
+    )
+
+    stage_started = analysis_runs.now()
+    try:
+        aligned = _registration(dataset_id, options.registration, authorization, publish=False)
+    except HTTPException as exc:
+        return fail("registration", str(exc.detail), stage_started)
+    record["registration"] = aligned.model_dump()
+    record["stages"].append(
+        analysis_runs.stage_outcome(
+            "registration", started_at=stage_started, status="completed", seconds=aligned.totalSeconds
+        )
+    )
+
+    stage_started = analysis_runs.now()
+    try:
+        deviation = _deviation(dataset_id, options.deviation, authorization, publish=False)
+    except HTTPException as exc:
+        return fail("deviation", str(exc.detail), stage_started)
+    record["deviation"] = deviation.model_dump()
+    record["stages"].append(
+        analysis_runs.stage_outcome(
+            "deviation", started_at=stage_started, status="completed", seconds=deviation.totalSeconds
+        )
+    )
+
+    references, artifact_paths = analysis_runs.artifact_files(
+        record["registration"],
+        record["deviation"],
+        lambda filename: storage.output_file(dataset_id, filename),
+    )
+    completed = analysis_runs.completed_record(
+        record,
+        preprocessing=record["preprocessing"],
+        registration=record["registration"],
+        deviation=record["deviation"],
+        references=references,
+    )
+    completed["firebase"] = firebase_sync.finish_analysis(
+        user_id=user_id,
+        project_id=project_id,
+        dataset_id=dataset_id,
+        run_id=run_id,
+        record=completed,
+        artifacts=artifact_paths,
+    )
+    storage.record_analysis(dataset_id, completed)
+    return AnalysisRun(**completed)

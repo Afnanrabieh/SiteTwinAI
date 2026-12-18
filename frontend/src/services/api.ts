@@ -1,6 +1,7 @@
 // Centralized REST client for the independently running FastAPI backend.
 import type {
-  Analysis,
+  AnalysisOptions,
+  AnalysisRun,
   CloudKind,
   CloudStage,
   DatasetState,
@@ -136,10 +137,6 @@ export const api = {
     const form = new FormData(); form.append('file', file)
     return request<UploadReceipt>(`/api/projects/${projectId}/uploads/as-built`, { method: 'POST', body: form })
   },
-  startAnalysis: (projectId: string) =>
-    request<Analysis>(`/api/projects/${projectId}/analysis`, { method: 'POST' }),
-  getAnalysis: (projectId: string) => request<Analysis>(`/api/projects/${projectId}/analysis`),
-
   // Stage 1 and 2 of the processing pipeline: stored inputs and real preprocessing runs.
   pointCloud: {
     state: (datasetId: string) => request<DatasetState>(datasetPath(datasetId)),
@@ -170,6 +167,16 @@ export const api = {
       request<DeviationResult>(`${datasetPath(datasetId)}/deviation`),
     runDeviation: (datasetId: string, options: DeviationOptions, token?: string) =>
       request<DeviationResult>(`${datasetPath(datasetId)}/deviation`, {
+        method: 'POST', headers: runHeaders(token), body: JSON.stringify(options),
+      }),
+
+    // All three stages in order, as one recorded run. This is what the project page's
+    // analysis button calls; the per-stage endpoints above remain what the workspace
+    // pages use. A run already in flight for this dataset is refused with 409 rather
+    // than started twice.
+    analysis: (datasetId: string) => request<AnalysisRun>(`${datasetPath(datasetId)}/analysis`),
+    runAnalysis: (datasetId: string, options: AnalysisOptions, token?: string) =>
+      request<AnalysisRun>(`${datasetPath(datasetId)}/analysis`, {
         method: 'POST', headers: runHeaders(token), body: JSON.stringify(options),
       }),
   },

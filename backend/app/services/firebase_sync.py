@@ -68,6 +68,52 @@ def _trim(record: dict[str, Any]) -> tuple[dict[str, Any], bool]:
     return {**record, "regions": regions[:MAX_STORED_REGIONS]}, True
 
 
+def without_matrix(summary: dict[str, Any]) -> dict[str, Any]:
+    """A registration result Firestore will accept.
+
+    Firestore refuses an array nested directly inside another array, and the 4x4
+    transformation is exactly that: a list of four lists. The matrix is not lost -- the
+    registration stage writes it to ``transformation.npy``, which the run references and
+    uploads -- so what travels in the document is ``movement``, the rotation and
+    translation it amounts to, which is what a reader of the document actually needs.
+    """
+    return {key: value for key, value in summary.items() if key != "transformation"}
+
+
+def analysis_document(record: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    """What a whole-pipeline run stores, trimmed to what a reader needs.
+
+    The run as returned over HTTP carries all three stage results in full. Firestore gets
+    a narrower copy on purpose: the headline metrics, the per-stage history, the deviation
+    regions and the parameters they were measured with. The clouds, the per-cloud
+    preprocessing tables and the transformation matrix stay where they already are, on the
+    backend's disk and in Cloud Storage, referenced by name. That keeps one run inside
+    Firestore's per-document limit and keeps nested arrays out of it.
+    """
+    deviation = record.get("deviation") if isinstance(record.get("deviation"), dict) else None
+    regions = deviation.get("regions", []) if deviation else []
+    truncated = len(regions) > MAX_STORED_REGIONS
+    document = {
+        "runId": record.get("runId"),
+        "status": record.get("status"),
+        "startedAt": record.get("startedAt"),
+        "completedAt": record.get("completedAt"),
+        "totalSeconds": record.get("totalSeconds"),
+        "stages": record.get("stages", []),
+        "failedStage": record.get("failedStage"),
+        "error": record.get("error"),
+        "metrics": record.get("metrics"),
+        "regions": regions[:MAX_STORED_REGIONS],
+        "parameters": deviation.get("parameters") if deviation else None,
+        "registration": (
+            without_matrix(record["registration"])
+            if isinstance(record.get("registration"), dict)
+            else None
+        ),
+    }
+    return document, truncated
+
+
 def _upload(bucket_name: str, app: Any, prefix: str, artifacts: dict[str, Path]) -> list[dict[str, Any]]:
     """Upload each artifact and describe where it landed."""
     from firebase_admin import storage as firebase_storage
@@ -126,6 +172,8 @@ def sync_run(
         app = get_firebase_app()
         completed_at = record.get("completedAt") or _now()
         document, truncated = _trim(record)
+        if stage == "registration":
+            document = without_matrix(document)
 
         artifact_entries: list[dict[str, Any]] = []
         bucket_name = storage_bucket()
@@ -177,6 +225,191 @@ def sync_run(
         "synced": True,
         "reason": storage_note,
         "documentPath": f"users/{uid}/projects/{project_id}/runs/{run_document.id}",
+        "artifacts": artifact_entries,
+        "syncedAt": _now(),
+    }
+
+
+# --- A whole-pipeline analysis run --------------------------------------------------
+#
+# A stage run above is published once, after it has succeeded. A whole-pipeline run is
+# published twice: once when it starts, so a page watching the project can see that an
+# analysis is in flight, and once when it ends, with either its measurements or the error
+# that stopped it. The run keeps the same document for both writes, named by the run id
+# the backend generated, so the second write updates the first rather than racing it.
+#
+# The project document is the one the dashboard lists. Its measured figures are replaced
+# only by a run that completed: a failed run records that it failed and leaves the last
+# successful run's numbers exactly where they were.
+
+
+def _run_path(uid: str, project_id: str, run_id: str) -> str:
+    return f"users/{uid}/projects/{project_id}/runs/{run_id}"
+
+
+def _project_summary(metrics: dict[str, Any]) -> dict[str, Any]:
+    """The fields the dashboard reads, taken from one completed run's own metrics.
+
+    Nothing is computed here: each value is the measurement the analysis service already
+    reported, under the name the web app's project record uses for it.
+    """
+    return {
+        "status": "Completed",
+        "deviations": metrics["deviatingRegions"],
+        "conformance": metrics["withinTolerancePercent"],
+        "maxDeviationMm": metrics.get("maxDeviationMm"),
+        "points": metrics["pointsCompared"],
+        "registrationRms": metrics.get("registrationRmseMm"),
+    }
+
+
+def start_analysis(
+    *,
+    user_id: str | None,
+    project_id: str,
+    dataset_id: str,
+    run_id: str,
+    started_at: str,
+) -> dict[str, Any]:
+    """Announce a run that has just started. Never raises."""
+    uid = firebase_uid(user_id)
+    if uid is None:
+        return _skipped(
+            "Not signed in with a Firebase account, so there is no Firebase user to store this run under."
+        )
+
+    try:
+        from firebase_admin import firestore
+
+        from app.firebase_admin_config import get_firebase_app
+
+        app = get_firebase_app()
+        client = firestore.client(app=app)
+        project_document = (
+            client.collection("users").document(uid).collection("projects").document(project_id)
+        )
+        project_document.collection("runs").document(run_id).set(
+            {
+                "runId": run_id,
+                "stage": "analysis",
+                "status": "running",
+                "projectId": project_id,
+                "datasetId": dataset_id,
+                "startedAt": started_at,
+                "completedAt": None,
+                "artifacts": [],
+                "isDemo": False,
+                "syncedAt": _now(),
+            }
+        )
+        project_document.set(
+            {
+                "id": project_id,
+                "lastAnalysisId": run_id,
+                "lastAnalysisStatus": "running",
+                "lastAnalysisAt": started_at,
+                "updatedAt": _now(),
+                "analysisIsDemo": False,
+            },
+            merge=True,
+        )
+    except Exception as exc:  # noqa: BLE001 - publishing is optional, measuring is not
+        LOG.warning("Could not announce analysis run %s for %s: %s", run_id, dataset_id, exc)
+        return _skipped(f"Firebase is not reachable or not configured: {exc}")
+
+    return {
+        "synced": True,
+        "reason": None,
+        "documentPath": _run_path(uid, project_id, run_id),
+        "artifacts": [],
+        "syncedAt": _now(),
+    }
+
+
+def finish_analysis(
+    *,
+    user_id: str | None,
+    project_id: str,
+    dataset_id: str,
+    run_id: str,
+    record: dict[str, Any],
+    artifacts: dict[str, Path] | None = None,
+) -> dict[str, Any]:
+    """Store the outcome of a finished run, measurements or error. Never raises."""
+    uid = firebase_uid(user_id)
+    if uid is None:
+        return _skipped(
+            "Not signed in with a Firebase account, so there is no Firebase user to store this run under."
+        )
+
+    completed = record.get("status") == "completed"
+    metrics = record.get("metrics")
+    try:
+        from firebase_admin import firestore
+
+        from app.firebase_admin_config import get_firebase_app
+
+        app = get_firebase_app()
+        document, truncated = analysis_document(record)
+
+        artifact_entries: list[dict[str, Any]] = []
+        bucket_name = storage_bucket()
+        storage_note: str | None = None
+        if artifacts and bucket_name:
+            artifact_entries = _upload(
+                bucket_name, app, f"users/{uid}/projects/{project_id}/runs/{run_id}", artifacts
+            )
+        elif artifacts:
+            storage_note = (
+                "Measurements were stored in Firestore. Set FIREBASE_STORAGE_BUCKET to also "
+                "upload this run's files to Cloud Storage."
+            )
+
+        client = firestore.client(app=app)
+        project_document = (
+            client.collection("users").document(uid).collection("projects").document(project_id)
+        )
+        project_document.collection("runs").document(run_id).set(
+            {
+                **document,
+                "stage": "analysis",
+                "datasetId": dataset_id,
+                "projectId": project_id,
+                # The run's own list names the files on the backend's disk; ``artifacts``
+                # names the same files in Cloud Storage. Both are kept, because a run
+                # wrote its files whether or not a bucket was configured to receive them.
+                "references": record.get("artifacts", []),
+                "artifacts": artifact_entries,
+                "regionsTruncated": truncated,
+                "isDemo": False,
+                "syncedAt": _now(),
+            }
+        )
+        # A failed run is recorded as failed and nothing more. Replacing the measured
+        # figures here would let a run that never produced a measurement erase the last
+        # one that did.
+        summary: dict[str, Any] = {
+            "id": project_id,
+            "lastAnalysisId": run_id,
+            "lastAnalysisStatus": record.get("status"),
+            "lastAnalysisAt": record.get("completedAt") or _now(),
+            "lastAnalysisError": record.get("error"),
+            "updatedAt": _now(),
+            "analysisIsDemo": False,
+        }
+        if completed and isinstance(metrics, dict):
+            summary.update(_project_summary(metrics))
+            summary["lastRunStage"] = "analysis"
+            summary["lastRunAt"] = record.get("completedAt")
+        project_document.set(summary, merge=True)
+    except Exception as exc:  # noqa: BLE001 - publishing is optional, measuring is not
+        LOG.warning("Could not publish analysis run %s for %s: %s", run_id, dataset_id, exc)
+        return _skipped(f"Firebase is not reachable or not configured: {exc}")
+
+    return {
+        "synced": True,
+        "reason": storage_note,
+        "documentPath": _run_path(uid, project_id, run_id),
         "artifacts": artifact_entries,
         "syncedAt": _now(),
     }
