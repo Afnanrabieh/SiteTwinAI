@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, ArrowUpRight, Box, Check, ChevronRight, CircleAlert, Ruler, ScanLine, TrendingUp } from 'lucide-react'
+import { Activity, ArrowRight, ArrowUpRight, Box, Check, ChevronRight, CircleAlert, Play, Ruler, ScanLine, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { activityFeed, featuredProjects } from '../features/projects/dashboard-data'
@@ -8,7 +8,9 @@ import { formatDeviation } from '../features/projects/projects'
 import AppStatCard from '../components/common/StatCard'
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
-import heroImage from '../assets/hero-concrete-scan.svg'
+import WorkflowStrip from '../components/common/WorkflowStrip'
+import { getProjects } from '../features/projects/projects-store'
+import heroImage from '../assets/hero-building-line.svg'
 import cloudImage from '../assets/pointcloud-dark.svg'
 
 const statIcons = { projects: Box, scan: ScanLine, deviation: CircleAlert, conformance: TrendingUp }
@@ -47,6 +49,13 @@ export default function DashboardRoute() {
     return () => { active = false }
   }, [session?.user.id])
 
+  const workflowProjectId = (() => {
+    try {
+      return getProjects()[0]?.id
+    } catch {
+      return undefined
+    }
+  })()
   const displayValue = (value: string) => metricsStatus === 'loading' ? '—' : metricsStatus === 'unavailable' ? '—' : value
   const dashboardStats = [
     { label: 'Total projects', value: displayValue(String(metrics.totalProjects)), delta: 'Saved in your Firebase account', icon: 'projects' as const, tone: 'ink' as const },
@@ -57,23 +66,22 @@ export default function DashboardRoute() {
 
   return (
     <div className="dashboard-page">
-      <section className="welcome-hero">
+      <section className="welcome-hero" style={{ backgroundImage: `url(${heroImage})` }}>
         <div className="hero-copy">
-          <span className="hero-kicker"><span className="live-dot" /> CONSTRUCTION INTELLIGENCE</span>
-          <h2>Built right.<br /><em>Verified in 3D.</em></h2>
-          <p>Compare what was designed with what was built. Find the details that matter before they become costly.</p>
+          <span className="hero-kicker"><span className="live-dot" /> CONSTRUCTION · DIGITAL TWIN · AI ANALYSIS</span>
+          <h2>SiteTwin <em>AI</em></h2>
+          <p className="hero-tagline">From Design to Reality — <em>See the Difference.</em></p>
+          <p>Compare your BIM model with real-world LiDAR scans, detect deviations, and explore the full analysis workflow.</p>
           <div className="hero-actions">
-            <Link to="/new-project" className="button button-dark">Start an analysis <ArrowRight size={15} /></Link>
+            <Link to={workflowProjectId ? `/projects/${workflowProjectId}/point-cloud` : '/new-project'} className="button button-dark button-hero">
+              <i><Play size={14} fill="currentColor" /></i> Explore the Workflow <ArrowRight size={15} />
+            </Link>
             <Link to="/reports" className="button button-quiet">View project history <ArrowUpRight size={15} /></Link>
           </div>
         </div>
-        <div className="hero-visual" style={{ backgroundImage: `url(${heroImage})` }}>
-          <span className="mono-chip hero-scan-chip">SCAN 07 — LEVEL 7</span>
-          <div className="hero-coordinate"><span>COORDINATES</span><strong>41°52'55.4"N</strong><strong>87°37'40.2"W</strong></div>
-          <div className="hero-visual-bottom"><span>AS-BUILT POINT CLOUD</span><span>DEMO MODEL / 02.4M PTS</span></div>
-        </div>
-        <span className="hero-index">01 / QUALITY CONTROL</span>
       </section>
+
+      <WorkflowStrip projectId={workflowProjectId} />
 
       <div className="demo-notice"><span>{metricsStatus === 'unavailable' ? 'FIREBASE UNAVAILABLE' : 'FIREBASE METRICS'}</span> Dashboard totals use your saved Firebase projects. Sample project activity below is illustrative and is not measured scan data.</div>
 

@@ -4,15 +4,21 @@ from config import ICP_DISTANCE
 from features import estimate_normals
 
 
-def run_icp(source, target, initial_transformation):
+def run_icp(
+    source,
+    target,
+    initial_transformation,
+    distance=None,
+    normal_radius=None
+):
     reg = o3d.pipelines.registration
 
-    estimate_normals(target)
+    estimate_normals(target, normal_radius)
 
     result = reg.registration_icp(
         source,
         target,
-        ICP_DISTANCE,
+        ICP_DISTANCE if distance is None else distance,
         initial_transformation,
         reg.TransformationEstimationPointToPlane(),
         reg.ICPConvergenceCriteria(

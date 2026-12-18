@@ -31,7 +31,7 @@ function renderAt(path: string) {
 describe('application routes', () => {
   it('renders the dashboard at /', async () => {
     renderAt('/')
-    expect(await screen.findByRole('heading', { name: /Built right\./ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'SiteTwin AI' })).toBeInTheDocument()
   })
 
   it('opens the project form at /new-project', async () => {

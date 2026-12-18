@@ -142,6 +142,105 @@ def unobserved_regions(d_pts, s_pts, missing_distance=0.15, eps=0.2, min_points=
     return regions, core, miss
 
 
+# ----------------------------------------------------------------------------- analysis
+def analyze(design, aligned, threshold=0.05, object_distance=0.30, missing_distance=0.15,
+            voxel=0.02, eps=0.10, min_points=30, min_region_points=150):
+    """Run the whole comparison and return the summary, the regions and the raw arrays.
+
+    The command line and the FastAPI service both call this, so a run started from the
+    web reports exactly what `python stage3_deviation.py` reports for the same files.
+    """
+    d_pts, d_nrm = load_design(design, voxel)
+    s_pts = crop_scan(aligned, d_pts, voxel)
+    if len(s_pts) == 0:
+        raise ValueError(
+            "No scan points fall inside the design bounding box. The two clouds do not "
+            "overlap, which usually means registration has not aligned them."
+        )
+    if len(d_pts) == 0:
+        raise ValueError("The design cloud is empty after downsampling.")
+    dist, signed, idx = measure(d_pts, d_nrm, s_pts)
+
+    regions = structural_regions(s_pts, dist, signed, idx, d_pts, d_nrm, threshold,
+                                 object_distance, eps, min_points, min_region_points)
+    objs = object_regions(s_pts, dist, object_distance)
+    miss_regions, core, miss = unobserved_regions(d_pts, s_pts, missing_distance)
+    n_struct = len(regions)
+    regions = sorted(regions + objs + miss_regions, key=lambda r: -r["points"])
+    for i, r in enumerate(regions, 1):
+        r["id"] = i
+
+    within = dist <= threshold
+    obj = dist > object_distance
+    summary = dict(
+        scan_points_analyzed=int(len(s_pts)), design_points=int(len(d_pts)), threshold_m=threshold,
+        within_tolerance_pct=float(within.mean() * 100),                 # distance <= threshold
+        structural_deviation_pct=float((~within & ~obj).mean() * 100),   # threshold < distance <= object_distance
+        scan_points_object_pct=float(obj.mean() * 100),                  # furniture / things not in the design
+        mean_abs_deviation_m=float(dist.mean()), median_abs_deviation_m=float(np.median(dist)),
+        p95_abs_deviation_m=float(np.percentile(dist, 95)),
+        deviating_regions=n_struct, object_regions=len(objs), not_observed_regions=len(miss_regions),
+        design_points_in_scanned_area=int(core.sum()),
+        design_points_not_observed_pct=float(miss.sum() / max(core.sum(), 1) * 100))
+
+    clean = [{k: v for k, v in r.items() if not k.startswith("_")} for r in regions]
+    return dict(summary=summary, regions=clean,
+                design_points=d_pts, scan_points=s_pts, signed=signed)
+
+
+# ----------------------------------------------------------------------------- outputs
+def write_heatmap(result, out, vmax=0.30):
+    """Interactive Plotly view of the scan coloured by deviation. Returns the file path."""
+    import plotly.graph_objects as go
+    d_pts, s_pts, signed, clean = (result["design_points"], result["scan_points"],
+                                   result["signed"], result["regions"])
+    rng = np.random.default_rng(0)
+    sel = rng.choice(len(s_pts), min(120000, len(s_pts)), replace=False)
+    dsel = rng.choice(len(d_pts), min(40000, len(d_pts)), replace=False)
+    fig = go.Figure()
+    fig.add_trace(go.Scatter3d(x=d_pts[dsel, 0], y=d_pts[dsel, 1], z=d_pts[dsel, 2], mode="markers",
+                               marker=dict(size=1, color="lightgray", opacity=0.25), name="Design (gray)"))
+    fig.add_trace(go.Scatter3d(x=s_pts[sel, 0], y=s_pts[sel, 1], z=s_pts[sel, 2], mode="markers",
+                               marker=dict(size=2, color=np.abs(signed[sel]), colorscale="Turbo", cmin=0, cmax=vmax,
+                                           colorbar=dict(title="|deviation| (m)", x=1.0, len=0.75)),
+                               name="As-built, colored by deviation"))
+    top = clean[:15]
+    fig.add_trace(go.Scatter3d(x=[r["centroid"][0] for r in top], y=[r["centroid"][1] for r in top],
+                               z=[r["centroid"][2] for r in top], mode="text",
+                               text=[f"#{r['id']}" for r in top], textfont=dict(size=14, color="black"),
+                               name="Region IDs", customdata=[r["description"] for r in top]))
+    fig.update_scenes(aspectmode="data", xaxis_title="X (m)", yaxis_title="Y (m)", zaxis_title="Z (m)")
+    fig.update_layout(title="SiteTwin AI - Deviation Heatmap", height=700, template="plotly_white",
+                      legend=dict(x=0.01, y=0.9, bgcolor="rgba(255,255,255,0.8)"), margin=dict(t=90, r=120))
+    target = os.path.join(out, "deviation_heatmap.html")
+    fig.write_html(target, include_plotlyjs=True)
+    return target
+
+
+def write_outputs(result, out, vmax=0.30, heatmap=True):
+    """Write the report, the cluster table and the heatmap. Returns the paths written."""
+    os.makedirs(out, exist_ok=True)
+    summary, clean = result["summary"], result["regions"]
+
+    report_path = os.path.join(out, "deviation_report.json")
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(dict(summary=summary, regions=clean), f, indent=2, ensure_ascii=False)
+
+    clusters_path = os.path.join(out, "deviation_clusters.csv")
+    with open(clusters_path, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "type", "severity", "points", "cx", "cy", "cz", "size_x", "size_y", "size_z",
+                    "mean_dev_m", "max_abs_dev_m", "description"])
+        for r in clean:
+            w.writerow([r["id"], r["type"], r["severity"], r["points"], *r["centroid"], *r["size_xyz_m"],
+                        round(r["mean_deviation_m"], 4), round(r["max_abs_deviation_m"], 4), r["description"]])
+
+    paths = {"report": report_path, "clusters": clusters_path}
+    if heatmap:
+        paths["heatmap"] = write_heatmap(result, out, vmax)
+    return paths
+
+
 # ----------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -157,67 +256,15 @@ def main():
     ap.add_argument("--min-region-points", type=int, default=150)
     ap.add_argument("--vmax", type=float, default=0.30, help="deviation (m) shown as full red in the heatmap")
     args = ap.parse_args()
-    os.makedirs(args.out, exist_ok=True)
 
-    d_pts, d_nrm = load_design(args.design, args.voxel)
-    s_pts = crop_scan(args.aligned, d_pts, args.voxel)
-    dist, signed, idx = measure(d_pts, d_nrm, s_pts)
+    result = analyze(args.design, args.aligned, threshold=args.threshold,
+                     object_distance=args.object_distance, missing_distance=args.missing_distance,
+                     voxel=args.voxel, eps=args.eps, min_points=args.min_points,
+                     min_region_points=args.min_region_points)
+    write_outputs(result, args.out, vmax=args.vmax)
 
-    regions = structural_regions(s_pts, dist, signed, idx, d_pts, d_nrm, args.threshold,
-                                 args.object_distance, args.eps, args.min_points, args.min_region_points)
-    objs = object_regions(s_pts, dist, args.object_distance)
-    miss_regions, core, miss = unobserved_regions(d_pts, s_pts, args.missing_distance)
-    n_struct = len(regions)
-    regions = sorted(regions + objs + miss_regions, key=lambda r: -r["points"])
-    for i, r in enumerate(regions, 1):
-        r["id"] = i
-
-    within = dist <= args.threshold
-    obj = dist > args.object_distance
-    summary = dict(
-        scan_points_analyzed=int(len(s_pts)), design_points=int(len(d_pts)), threshold_m=args.threshold,
-        within_tolerance_pct=float(within.mean() * 100),                 # distance <= threshold
-        structural_deviation_pct=float((~within & ~obj).mean() * 100),   # threshold < distance <= object_distance
-        scan_points_object_pct=float(obj.mean() * 100),                  # furniture / things not in the design
-        mean_abs_deviation_m=float(dist.mean()), median_abs_deviation_m=float(np.median(dist)),
-        p95_abs_deviation_m=float(np.percentile(dist, 95)),
-        deviating_regions=n_struct, object_regions=len(objs), not_observed_regions=len(miss_regions),
-        design_points_in_scanned_area=int(core.sum()),
-        design_points_not_observed_pct=float(miss.sum() / max(core.sum(), 1) * 100))
-
-    clean = [{k: v for k, v in r.items() if not k.startswith("_")} for r in regions]
-    with open(os.path.join(args.out, "deviation_report.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(summary=summary, regions=clean), f, indent=2, ensure_ascii=False)
-    with open(os.path.join(args.out, "deviation_clusters.csv"), "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.writer(f)
-        w.writerow(["id", "type", "severity", "points", "cx", "cy", "cz", "size_x", "size_y", "size_z",
-                    "mean_dev_m", "max_abs_dev_m", "description"])
-        for r in clean:
-            w.writerow([r["id"], r["type"], r["severity"], r["points"], *r["centroid"], *r["size_xyz_m"],
-                        round(r["mean_deviation_m"], 4), round(r["max_abs_deviation_m"], 4), r["description"]])
-
-    import plotly.graph_objects as go
-    rng = np.random.default_rng(0)
-    sel = rng.choice(len(s_pts), min(120000, len(s_pts)), replace=False)
-    dsel = rng.choice(len(d_pts), min(40000, len(d_pts)), replace=False)
-    fig = go.Figure()
-    fig.add_trace(go.Scatter3d(x=d_pts[dsel, 0], y=d_pts[dsel, 1], z=d_pts[dsel, 2], mode="markers",
-                               marker=dict(size=1, color="lightgray", opacity=0.25), name="Design (gray)"))
-    fig.add_trace(go.Scatter3d(x=s_pts[sel, 0], y=s_pts[sel, 1], z=s_pts[sel, 2], mode="markers",
-                               marker=dict(size=2, color=np.abs(signed[sel]), colorscale="Turbo", cmin=0, cmax=args.vmax,
-                                           colorbar=dict(title="|deviation| (m)", x=1.0, len=0.75)),
-                               name="As-built, colored by deviation"))
-    top = clean[:15]
-    fig.add_trace(go.Scatter3d(x=[r["centroid"][0] for r in top], y=[r["centroid"][1] for r in top],
-                               z=[r["centroid"][2] for r in top], mode="text",
-                               text=[f"#{r['id']}" for r in top], textfont=dict(size=14, color="black"),
-                               name="Region IDs", customdata=[r["description"] for r in top]))
-    fig.update_scenes(aspectmode="data", xaxis_title="X (m)", yaxis_title="Y (m)", zaxis_title="Z (m)")
-    fig.update_layout(title="SiteTwin AI - Deviation Heatmap", height=700, template="plotly_white",
-                      legend=dict(x=0.01, y=0.9, bgcolor="rgba(255,255,255,0.8)"), margin=dict(t=90, r=120))
-    fig.write_html(os.path.join(args.out, "deviation_heatmap.html"), include_plotlyjs=True)
-    print(json.dumps(summary, indent=2))
-    for r in clean[:10]:
+    print(json.dumps(result["summary"], indent=2))
+    for r in result["regions"][:10]:
         print(r["id"], r["severity"], r["points"], r["description"])
 
 

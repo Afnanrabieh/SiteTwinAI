@@ -2,8 +2,15 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // A signed-in user reads and writes only their own projects, and the pipeline runs
+    // stored under them. Runs are written by the FastAPI service through the Admin SDK,
+    // which bypasses these rules; this match is what lets the web app read them back.
     match /users/{userId}/projects/{projectId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /runs/{runId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
 }

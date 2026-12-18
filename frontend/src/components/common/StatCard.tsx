@@ -15,12 +15,12 @@ export default function StatCard({ label, value, delta, icon: Icon, tone = 'card
   return (
     <article className={`stat-card stat-${tone}`}>
       {image && <div className="stat-photo" style={{ backgroundImage: `url(${image})` }} />}
-      <div className="stat-card-top">
-        <span>{label}</span>
-        <Icon size={17} strokeWidth={1.7} />
+      <span className="stat-card-icon"><Icon size={20} strokeWidth={1.7} /></span>
+      <div className="stat-card-body">
+        <div className="stat-card-top"><span>{label}</span></div>
+        <strong>{value}</strong>
+        <span className="stat-delta">{delta}</span>
       </div>
-      <strong>{value}</strong>
-      <span className="stat-delta">{delta}</span>
     </article>
   )
 }

@@ -23,8 +23,9 @@ __pycache__/
 *.credentials
 
 # Point clouds are generated or may contain large/private datasets.
+# The committed synthetic pair now lives in the repository's sample-data/synthetic/;
+# data/synthetic/ holds local copies written by examples.generate_and_experiment.
 *.ply
-!/data/synthetic/*.ply
 *.pcd
 
 # Other common local credential locations

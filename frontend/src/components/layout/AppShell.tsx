@@ -13,7 +13,15 @@ function ShellContent() {
   const isWorkspace = /^\/projects\/[^/]+$/.test(location.pathname)
 
   useEffect(() => {
-    const title = location.pathname === '/' ? 'Dashboard' : location.pathname.includes('/projects/') ? 'Analysis workspace' : location.pathname.slice(1).replaceAll('-', ' ')
+    const pipeline = location.pathname.match(/^\/projects\/[^/]+\/point-cloud(?:\/(preprocessing|viewer))?$/)
+    const pipelineTitles: Record<string, string> = { preprocessing: 'Preprocessing', viewer: '3D viewer' }
+    const title = location.pathname === '/'
+      ? 'Dashboard'
+      : pipeline
+        ? `${pipelineTitles[pipeline[1] ?? ''] ?? 'Data input'} · Point cloud`
+        : location.pathname.includes('/projects/')
+          ? 'Analysis workspace'
+          : location.pathname.slice(1).replaceAll('-', ' ')
     document.title = `${title} · SiteTwin.AI`
     window.scrollTo({ top: 0 })
   }, [location.pathname])

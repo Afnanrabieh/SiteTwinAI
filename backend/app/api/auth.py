@@ -23,7 +23,8 @@ from firebase_admin import auth as firebase_auth
 router = APIRouter(prefix="/auth", tags=["authentication"])
 logger = logging.getLogger(__name__)
 
-DB_PATH = Path(os.getenv("AUTH_DB_PATH", "backend/data/auth.db"))
+DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "auth.db"
+DB_PATH = Path(os.getenv("AUTH_DB_PATH", DEFAULT_DB_PATH)).expanduser()
 SESSION_SECRET = os.getenv("AUTH_SESSION_SECRET", "change-this-session-secret-in-production")
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7
 PBKDF2_ITERATIONS = 200_000
@@ -293,3 +294,21 @@ def firebase_login(request: FirebaseRequest) -> AuthResponse:
 @router.get("/me")
 def me(authorization: str | None = Header(default=None)) -> dict:
     return {"user": _verify_session(authorization)}
+
+
+def verify_session(authorization: str | None) -> dict:
+    """The signed-in user behind an Authorization header, or 401."""
+    return _verify_session(authorization)
+
+
+def session_user_id(authorization: str | None) -> str | None:
+    """The signed-in user's id, or None when the request carries no session.
+
+    Routes that work with or without a session use this: an invalid or expired token is
+    still rejected, but a request that simply never presented one is not. It lets the
+    point-cloud endpoints run for an unauthenticated local client while still knowing
+    whose Firebase project to publish a run to when a session is present.
+    """
+    if authorization is None:
+        return None
+    return _verify_session(authorization)["id"]

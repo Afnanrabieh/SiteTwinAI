@@ -11,7 +11,7 @@ export default function Logo({ compact = false }: LogoProps) {
         <Box size={21} strokeWidth={1.5} />
         <i />
       </span>
-      {!compact && <span className="brand-name">SiteTwin<span>.AI</span></span>}
+      {!compact && <span className="brand-name">SiteTwin <span>AI</span></span>}
     </span>
   )
 }

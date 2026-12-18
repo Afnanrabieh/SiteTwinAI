@@ -1,6 +1,6 @@
 import { Suspense, lazy, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkCheck, ChevronDown, CircleAlert, ClipboardCheck, Eye, FileText, Info, Layers3, Ruler, ScanLine, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkCheck, Boxes, ChevronDown, CircleAlert, ClipboardCheck, Eye, FileText, Info, Layers3, Ruler, ScanLine, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
 import { getDemoAnalysis, severityRank, type Anomaly } from '../features/analysis/analysis'
@@ -76,7 +76,7 @@ export default function ProjectAnalysisRoute() {
         <div><SectionLabel number="01">PROJECT ANALYSIS</SectionLabel><h2>{project.name}</h2><p>{project.client} <i>·</i> {project.location} <i>·</i> {project.level}</p></div>
         <div className="workspace-title-actions">
           <div className="file-chips">{project.files.map((file) => <span className="file-chip" key={`${file.kind}-${file.name}`}><FileText size={13} />{file.kind}<small>{file.name}</small></span>)}</div>
-          <div className="workspace-actions"><button className="button button-outline" onClick={handleSaveResults} disabled={isWaiting}><BookmarkCheck size={14} /> Save results</button><button className="button button-dark" onClick={handleReport} disabled={isWaiting}><ArrowDownToLine size={15} /> Download results presentation</button></div>
+          <div className="workspace-actions"><Link className="button button-outline" to={`/projects/${projectId}/point-cloud`}><Boxes size={14} /> Point cloud pipeline</Link><button className="button button-outline" onClick={handleSaveResults} disabled={isWaiting}><BookmarkCheck size={14} /> Save results</button><button className="button button-dark" onClick={handleReport} disabled={isWaiting}><ArrowDownToLine size={15} /> Download results presentation</button></div>
         </div>
       </section>
 
@@ -86,7 +86,10 @@ export default function ProjectAnalysisRoute() {
         <section className="waiting-panel">
           <div className="waiting-icon"><ScanLine size={23} /></div><p className="eyebrow">READY WHEN YOU ARE</p><h2>Waiting for the as-built scan.</h2>
           <p>{project.status === 'Processing' ? 'A scan is queued in this demo. Connect the backend processor to show live analysis progress.' : project.status === 'Failed' ? 'The demo analysis did not complete. Connect backend processing to inspect real scan errors.' : 'This project is saved in this browser. Once upload and analysis are connected, the comparison workspace will show real measurements here.'}</p>
-          <Link to="/new-project" className="button button-dark">Add project files <ArrowRight size={15} /></Link>
+          <div className="waiting-actions">
+            <Link to={`/projects/${projectId}/point-cloud`} className="button button-outline"><Boxes size={14} /> Open point cloud pipeline</Link>
+            <Link to="/new-project" className="button button-dark">Add project files <ArrowRight size={15} /></Link>
+          </div>
         </section>
       ) : (
         <>
