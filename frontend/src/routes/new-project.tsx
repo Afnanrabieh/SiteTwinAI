@@ -4,6 +4,7 @@ import { useAuth } from '../features/auth/auth'
 import { saveFirebaseProject } from '../features/projects/firebase-projects'
 import { ArrowLeft, ArrowRight, Boxes, Building2, Check, CircleCheck, FileText, Image, Loader2, MapPin, Play, UploadCloud } from 'lucide-react'
 import constructionSketch from '../assets/images/construction-sketch-wide.webp'
+import pointCloudForest from '../assets/images/point-cloud-forest.jpg'
 import SectionLabel from '../components/common/SectionLabel'
 import useShell from '../components/layout/use-shell'
 import { createProject } from '../features/projects/projects-store'
@@ -135,9 +136,11 @@ export default function NewProjectRoute() {
   }
 
   return (
-    <div className="form-page">
+    <div className="form-page input-page">
       <LinkToDashboard onClick={() => navigate('/')} />
       <div className="form-intro"><SectionLabel number="01">DATA INPUT</SectionLabel><h2>Upload Your Data</h2><p>Add the Design Model and the As-Built Point Cloud to start the analysis process.</p></div>
+      <div className="input-columns">
+      <div className="input-main">
       <div className="measured-notice">
         <span>STORED ON THE SERVER</span>
         The design model and the as-built scan are uploaded to the SiteTwin API and written to the dataset
@@ -187,6 +190,28 @@ export default function NewProjectRoute() {
           <span><Check size={14} /> Both clouds are stored on the server, then opened in the point-cloud pipeline where preprocessing, registration and deviation detection run on them.</span>
         </div>
       </form>
+      </div>
+
+      <aside className="input-rail">
+        <figure className="rail-figure">
+          <img src={pointCloudForest} alt="A forest canopy captured as a point cloud, every leaf and trunk drawn as measured points" loading="lazy" decoding="async" />
+          <figcaption>A point cloud is nothing but measured points — millions of them, each one a place the scanner actually reached.</figcaption>
+        </figure>
+        <div className="rail-card">
+          <h3>What happens after you upload</h3>
+          <ol>
+            <li><strong>Stored</strong>Both clouds are written to this project's dataset workspace and decoded to confirm they are readable.</li>
+            <li><strong>Preprocessed</strong>Downsampling, outlier removal and normals run on the server, and report the counts they measured.</li>
+            <li><strong>Compared</strong>Registration aligns the scan to the design, then deviation detection measures where the two differ.</li>
+          </ol>
+        </div>
+        <p className="rail-note">
+          Accepted formats: {SUPPORTED_UPLOAD_SUFFIXES.join(', ')} up to {MAX_UPLOAD_BYTES / (1024 * 1024)} MiB per file.
+          Nothing is analysed until both files are stored.
+        </p>
+      </aside>
+      </div>
+
       <figure className="page-sketch">
         <img src={constructionSketch} alt="Architectural sketch of a modern multi-building development under construction, with tower cranes" loading="lazy" decoding="async" />
       </figure>

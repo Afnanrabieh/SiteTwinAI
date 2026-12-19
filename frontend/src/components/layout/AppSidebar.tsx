@@ -5,7 +5,7 @@ import Logo from '../common/Logo'
 import { sidebarItems } from './nav'
 import useShell from './use-shell'
 import { useAuth } from '../../features/auth/auth'
-import wireframe from '../../assets/images/wireframe-tower.webp'
+import cityscape from '../../assets/images/wireframe-city.jpg'
 
 export default function AppSidebar() {
   const { mobileOpen, setMobileOpen, collapsed, setCollapsed, notify } = useShell()
@@ -29,8 +29,12 @@ export default function AppSidebar() {
           ))}
         </nav>
         <p className="sidebar-tagline">Build <em>Smarter.</em><br />Inspect <em>Deeper.</em></p>
+        {/* Fills the rail between the tagline and the account block, and shrinks away on a
+            short viewport instead of running into the navigation. */}
+        <figure className="sidebar-scene" aria-hidden="true">
+          <img src={cityscape} alt="" loading="lazy" decoding="async" />
+        </figure>
         <div className="sidebar-bottom">
-          <img className="sidebar-sketch" src={wireframe} alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <button className="sidebar-link sidebar-quiet" onClick={() => notify('Help center is coming soon.')}><HelpCircle size={18} /><span>Help center</span></button>
           <div className="sidebar-profile">
             <span className="avatar">{user?.initials || currentUser.initials}</span>
