@@ -17,10 +17,20 @@ function projectCollection(userId: string) {
   return collection(db, 'users', getFirebaseUid(userId), 'projects')
 }
 
+/**
+ * Store one project's metadata.
+ *
+ * Firestore holds the project's fields and the names of the files the backend stored —
+ * `datasetId`, each file's original and stored name, and its size. It never holds
+ * point-cloud contents: those stay on disk in the dataset workspace, where the
+ * preprocessing, registration and deviation services read them.
+ */
 export async function saveFirebaseProject(userId: string, project: Project): Promise<void> {
+  const now = new Date().toISOString()
   await setDoc(doc(projectCollection(userId), project.id), {
     ...project,
-    updatedAt: new Date().toISOString(),
+    createdAt: project.createdAt ?? now,
+    updatedAt: now,
     analysisIsDemo: false,
   })
 }

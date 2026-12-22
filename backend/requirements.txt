@@ -2,3 +2,9 @@ fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 python-multipart>=0.0.9,<1
 firebase-admin>=6.5,<8
+open3d>=0.19,<1
+numpy>=2,<3
+# Stage 3 (gravity-aware alignment) and Stage 4 (deviation detection).
+scipy>=1.11,<2
+# Writes the interactive deviation heatmap.
+plotly>=5,<8

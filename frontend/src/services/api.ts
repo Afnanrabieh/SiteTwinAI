@@ -1,5 +1,20 @@
 // Centralized REST client for the independently running FastAPI backend.
-import type { Analysis, Project, ProjectCreate, UploadReceipt } from '../types/project'
+import type {
+  AnalysisOptions,
+  AnalysisRun,
+  CloudKind,
+  CloudStage,
+  DatasetState,
+  DeviationOptions,
+  DeviationResult,
+  PreprocessingOptions,
+  PreprocessingResult,
+  Project,
+  ProjectCreate,
+  RegistrationOptions,
+  RegistrationResult,
+  UploadReceipt,
+} from '../types/project'
 
 const API_BASE_URL = import.meta.env.DEV
   ? ''
@@ -48,6 +63,46 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
+async function failure(response: Response): Promise<ApiError> {
+  const body: unknown = await response.json().catch(() => null)
+  const detail =
+    typeof body === 'object' && body !== null && 'detail' in body
+      ? String(body.detail)
+      : response.statusText || 'The request failed.'
+  return new ApiError(detail, response.status)
+}
+
+// Point-cloud bytes are fetched here too, so every call to FastAPI stays in this module.
+async function requestBuffer(path: string): Promise<ArrayBuffer> {
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { headers: { Accept: 'application/octet-stream' } })
+  } catch {
+    throw new ApiError('Could not reach the SiteTwin API. Start FastAPI on http://127.0.0.1:8001 and try again.', 0)
+  }
+  if (!response.ok) throw await failure(response)
+  return response.arrayBuffer()
+}
+
+const datasetPath = (datasetId: string) => `/api/pointcloud/${encodeURIComponent(datasetId)}`
+
+/**
+ * A run is published to the signed-in user's Firebase project by the backend, which
+ * needs to know who is asking. Sending no token is allowed: the run still happens and
+ * reports in its `firebase` status that nothing was stored.
+ */
+function runHeaders(token?: string): HeadersInit {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (token) headers.Authorization = `Bearer ${token}`
+  return headers
+}
+
+/** The backend serves these as files rather than JSON, so the browser opens them directly. */
+export const artifactUrl = {
+  deviationHeatmap: (datasetId: string) => `${API_BASE_URL}${datasetPath(datasetId)}/deviation/heatmap`,
+  deviationClusters: (datasetId: string) => `${API_BASE_URL}${datasetPath(datasetId)}/deviation/clusters`,
+}
+
 export const api = {
   firebaseLogin: (idToken: string) =>
     request<AuthSession>('/api/auth/firebase', {
@@ -82,7 +137,47 @@ export const api = {
     const form = new FormData(); form.append('file', file)
     return request<UploadReceipt>(`/api/projects/${projectId}/uploads/as-built`, { method: 'POST', body: form })
   },
-  startAnalysis: (projectId: string) =>
-    request<Analysis>(`/api/projects/${projectId}/analysis`, { method: 'POST' }),
-  getAnalysis: (projectId: string) => request<Analysis>(`/api/projects/${projectId}/analysis`),
+  // Stage 1 and 2 of the processing pipeline: stored inputs and real preprocessing runs.
+  pointCloud: {
+    state: (datasetId: string) => request<DatasetState>(datasetPath(datasetId)),
+    loadSample: (datasetId: string) =>
+      request<DatasetState>(`${datasetPath(datasetId)}/inputs/sample`, { method: 'POST' }),
+    uploadInput: (datasetId: string, kind: CloudKind, file: File) => {
+      const form = new FormData(); form.append('file', file)
+      return request<DatasetState>(`${datasetPath(datasetId)}/inputs/${kind}`, { method: 'POST', body: form })
+    },
+    clear: (datasetId: string) => request<DatasetState>(datasetPath(datasetId), { method: 'DELETE' }),
+    runPreprocessing: (datasetId: string, options: PreprocessingOptions) =>
+      request<PreprocessingResult>(`${datasetPath(datasetId)}/preprocessing`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(options),
+      }),
+    cloud: (datasetId: string, kind: CloudKind, stage: CloudStage) =>
+      requestBuffer(`${datasetPath(datasetId)}/clouds/${kind}?stage=${stage}`),
+
+    // Stage 3: alignment of the preprocessed scan onto the preprocessed design.
+    registration: (datasetId: string) =>
+      request<RegistrationResult>(`${datasetPath(datasetId)}/registration`),
+    runRegistration: (datasetId: string, options: RegistrationOptions, token?: string) =>
+      request<RegistrationResult>(`${datasetPath(datasetId)}/registration`, {
+        method: 'POST', headers: runHeaders(token), body: JSON.stringify(options),
+      }),
+
+    // Stage 4: deviation detection against the aligned scan.
+    deviation: (datasetId: string) =>
+      request<DeviationResult>(`${datasetPath(datasetId)}/deviation`),
+    runDeviation: (datasetId: string, options: DeviationOptions, token?: string) =>
+      request<DeviationResult>(`${datasetPath(datasetId)}/deviation`, {
+        method: 'POST', headers: runHeaders(token), body: JSON.stringify(options),
+      }),
+
+    // All three stages in order, as one recorded run. This is what the project page's
+    // analysis button calls; the per-stage endpoints above remain what the workspace
+    // pages use. A run already in flight for this dataset is refused with 409 rather
+    // than started twice.
+    analysis: (datasetId: string) => request<AnalysisRun>(`${datasetPath(datasetId)}/analysis`),
+    runAnalysis: (datasetId: string, options: AnalysisOptions, token?: string) =>
+      request<AnalysisRun>(`${datasetPath(datasetId)}/analysis`, {
+        method: 'POST', headers: runHeaders(token), body: JSON.stringify(options),
+      }),
+  },
 }

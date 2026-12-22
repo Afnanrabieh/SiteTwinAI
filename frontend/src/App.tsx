@@ -7,6 +7,12 @@ const RootRoute = lazy(() => import('./routes/__root'))
 const DashboardRoute = lazy(() => import('./routes/index'))
 const NewProjectRoute = lazy(() => import('./routes/new-project'))
 const ProjectAnalysisRoute = lazy(() => import('./routes/projects.$projectId'))
+const PointCloudWorkspaceRoute = lazy(() => import('./routes/projects.$projectId.point-cloud'))
+const PointCloudInputRoute = lazy(() => import('./routes/projects.$projectId.point-cloud.input'))
+const PointCloudPreprocessingRoute = lazy(() => import('./routes/projects.$projectId.point-cloud.preprocessing'))
+const PointCloudRegistrationRoute = lazy(() => import('./routes/projects.$projectId.point-cloud.registration'))
+const PointCloudDeviationRoute = lazy(() => import('./routes/projects.$projectId.point-cloud.deviation'))
+const PointCloudViewerRoute = lazy(() => import('./routes/projects.$projectId.point-cloud.viewer'))
 const ReportsRoute = lazy(() => import('./routes/reports'))
 const SettingsRoute = lazy(() => import('./routes/settings'))
 const NotFoundRoute = lazy(() => import('./routes/not-found'))
@@ -30,6 +36,13 @@ export default function App() {
             <Route index element={<DashboardRoute />} />
             <Route path="new-project" element={<NewProjectRoute />} />
             <Route path="projects/:projectId" element={<ProjectAnalysisRoute />} />
+            <Route path="projects/:projectId/point-cloud" element={<PointCloudWorkspaceRoute />}>
+              <Route index element={<PointCloudInputRoute />} />
+              <Route path="preprocessing" element={<PointCloudPreprocessingRoute />} />
+              <Route path="registration" element={<PointCloudRegistrationRoute />} />
+              <Route path="deviation" element={<PointCloudDeviationRoute />} />
+              <Route path="viewer" element={<PointCloudViewerRoute />} />
+            </Route>
             <Route path="reports" element={<ReportsRoute />} />
             <Route path="settings" element={<SettingsRoute />} />
             <Route path="*" element={<NotFoundRoute />} />

@@ -1,7 +1,7 @@
-import { FileText, LayoutDashboard, Plus } from 'lucide-react'
+import { FileText, Home, UploadCloud } from 'lucide-react'
 
 export const sidebarItems = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/new-project', label: 'New Project', icon: Plus, end: false },
-  { to: '/reports', label: 'Reports / History', icon: FileText, end: false },
+  { to: '/', label: 'Dashboard', icon: Home, end: true },
+  { to: '/new-project', label: 'Data Input', icon: UploadCloud, end: false },
+  { to: '/reports', label: 'History / Reports', icon: FileText, end: false },
 ]

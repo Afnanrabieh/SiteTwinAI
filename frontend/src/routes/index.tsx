@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, ArrowUpRight, Box, Check, ChevronRight, CircleAlert, Ruler, ScanLine, TrendingUp } from 'lucide-react'
+import { Activity, ArrowRight, ArrowUpRight, Box, Check, ChevronRight, CircleAlert, Play, Ruler, ScanLine, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { activityFeed, featuredProjects } from '../features/projects/dashboard-data'
@@ -8,7 +8,10 @@ import { formatDeviation } from '../features/projects/projects'
 import AppStatCard from '../components/common/StatCard'
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
-import heroImage from '../assets/hero-concrete-scan.svg'
+import WorkflowStrip from '../components/common/WorkflowStrip'
+import { getProjects } from '../features/projects/projects-store'
+import heroScan from '../assets/images/lidar-scan-interior.jpg'
+import sectionScan from '../assets/images/point-cloud-section.jpg'
 import cloudImage from '../assets/pointcloud-dark.svg'
 
 const statIcons = { projects: Box, scan: ScanLine, deviation: CircleAlert, conformance: TrendingUp }
@@ -47,6 +50,13 @@ export default function DashboardRoute() {
     return () => { active = false }
   }, [session?.user.id])
 
+  const workflowProjectId = (() => {
+    try {
+      return getProjects()[0]?.id
+    } catch {
+      return undefined
+    }
+  })()
   const displayValue = (value: string) => metricsStatus === 'loading' ? '—' : metricsStatus === 'unavailable' ? '—' : value
   const dashboardStats = [
     { label: 'Total projects', value: displayValue(String(metrics.totalProjects)), delta: 'Saved in your Firebase account', icon: 'projects' as const, tone: 'ink' as const },
@@ -58,24 +68,55 @@ export default function DashboardRoute() {
   return (
     <div className="dashboard-page">
       <section className="welcome-hero">
+        <figure className="hero-photo">
+          <img src={heroScan} alt="A laser scanner on a tripod capturing a point cloud of a multi-storey building interior" />
+        </figure>
         <div className="hero-copy">
-          <span className="hero-kicker"><span className="live-dot" /> CONSTRUCTION INTELLIGENCE</span>
-          <h2>Built right.<br /><em>Verified in 3D.</em></h2>
-          <p>Compare what was designed with what was built. Find the details that matter before they become costly.</p>
+          <span className="hero-kicker"><span className="live-dot" /> CONSTRUCTION · DIGITAL TWIN · AI ANALYSIS</span>
+          <h2>SiteTwin <em>AI</em></h2>
+          <p className="hero-tagline">From Design to Reality — <em>See the Difference.</em></p>
+          <p>Compare your BIM model with real-world LiDAR scans, detect deviations, and explore the full analysis workflow.</p>
           <div className="hero-actions">
-            <Link to="/new-project" className="button button-dark">Start an analysis <ArrowRight size={15} /></Link>
+            <Link to={workflowProjectId ? `/projects/${workflowProjectId}/point-cloud` : '/new-project'} className="button button-dark button-hero">
+              <i><Play size={14} fill="currentColor" /></i> Explore the Workflow <ArrowRight size={15} />
+            </Link>
             <Link to="/reports" className="button button-quiet">View project history <ArrowUpRight size={15} /></Link>
           </div>
         </div>
-        <div className="hero-visual" style={{ backgroundImage: `url(${heroImage})` }}>
-          <span className="mono-chip hero-scan-chip">SCAN 07 — LEVEL 7</span>
-          <div className="hero-coordinate"><span>COORDINATES</span><strong>41°52'55.4"N</strong><strong>87°37'40.2"W</strong></div>
-          <div className="hero-visual-bottom"><span>AS-BUILT POINT CLOUD</span><span>DEMO MODEL / 02.4M PTS</span></div>
-        </div>
-        <span className="hero-index">01 / QUALITY CONTROL</span>
       </section>
 
-      <div className="demo-notice"><span>{metricsStatus === 'unavailable' ? 'FIREBASE UNAVAILABLE' : 'FIREBASE METRICS'}</span> Dashboard totals use your saved Firebase projects. Sample project activity below is illustrative and is not measured scan data.</div>
+      <WorkflowStrip projectId={workflowProjectId} />
+
+      <div className="demo-notice">
+        <span>{metricsStatus === 'unavailable' ? 'FIREBASE UNAVAILABLE' : 'FIREBASE METRICS'}</span>
+        The totals above come from the analysis runs saved in your Firebase account. The sample
+        project rows and activity below them are illustrative placeholders, not measured scan data;
+        open a project to see what its own run measured.
+      </div>
+
+      <section className="viz-panel" aria-labelledby="viz-heading">
+        <div className="viz-head">
+          <div>
+            <h2 id="viz-heading">3D visualization</h2>
+            <p>How a captured scan reads against the design: floors, stairs and facade rebuilt from measured points.</p>
+          </div>
+          <ul className="viz-legend">
+            <li><i className="legend-design" />Design model</li>
+            <li><i className="legend-cloud" />Point cloud</li>
+            <li><i className="legend-deviation" />Deviations</li>
+          </ul>
+        </div>
+        <figure className="viz-figure">
+          <img src={sectionScan} alt="Point-cloud section through a multi-storey building, showing floor slabs, staircases and window openings" loading="lazy" decoding="async" />
+          <figcaption>Reference capture <i>·</i> illustrative, not measured from your project</figcaption>
+        </figure>
+        <div className="viz-foot">
+          <span>Your own design and as-built clouds open in the project viewer.</span>
+          <Link className="subtle-link" to={workflowProjectId ? `/projects/${workflowProjectId}/point-cloud/viewer` : '/new-project'}>
+            Open the 3D viewer <ArrowRight size={14} />
+          </Link>
+        </div>
+      </section>
 
       <section className="stats-grid" aria-label="Project statistics">
         {dashboardStats.map((stat) => <AppStatCard key={stat.label} {...stat} icon={statIcons[stat.icon]} image={stat.label === 'Total projects' ? cloudImage : undefined} />)}
@@ -128,7 +169,23 @@ export default function DashboardRoute() {
       <section className="dashboard-bottom">
         <div className="quote-card"><span className="quote-mark">“</span><p>Confidence is built one verified measurement at a time.</p><span>FIELD NOTES <i>·</i> SITE TWIN AI</span></div>
         <Link to="/new-project" className="new-project-card"><span className="new-project-icon"><ScanLine size={20} /></span><span><strong>Have a new scan?</strong><small>Start a project and compare it to the design.</small></span><ArrowUpRight size={17} /></Link>
-        <div className="dashboard-progress"><span className="progress-ring">96%</span><div><strong>Project quality score</strong><small>Across completed demo analyses</small><span className="progress-line"><i /></span><small className="progress-foot">+1.2% from last month <TrendingUp size={12} /></small></div></div>
+        <div className="dashboard-progress">
+          <span className="progress-ring">
+            {metrics.averageConformance === null ? '—' : `${metrics.averageConformance.toFixed(0)}%`}
+          </span>
+          <div>
+            <strong>Points within tolerance</strong>
+            <small>
+              {metrics.averageConformance === null
+                ? 'No completed analysis is saved in your account yet'
+                : `Averaged across ${metrics.scansAnalyzed} completed ${metrics.scansAnalyzed === 1 ? 'analysis' : 'analyses'}`}
+            </small>
+            <span className="progress-line"><i style={{ width: `${metrics.averageConformance ?? 0}%` }} /></span>
+            <small className="progress-foot">
+              <TrendingUp size={12} /> Measured by the deviation stage, not an estimate
+            </small>
+          </div>
+        </div>
       </section>
     </div>
   )

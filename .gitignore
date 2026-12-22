@@ -20,3 +20,20 @@ Thumbs.db
 sitetwinai-firebase
 backend/sitetwinai-firebase.json
 backend/*service-account*.json
+# Local backend data workspace: uploaded/processed clouds and the dev account database
+backend/data/pointcloud/
+backend/data/auth.db
+# Local authentication databases
+**/auth.db
+**/auth.db-journal
+**/auth.db-wal
+**/auth.db-shm
+
+# Local agent tooling: third-party skill packs fetched per machine, not team files.
+# Remove a line here if the team decides to share that configuration.
+.claude/
+.agents/
+skills-lock.json
+
+# Local recovery bundles and archives: never commit history backups.
+*.bundle

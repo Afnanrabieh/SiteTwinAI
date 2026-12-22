@@ -23,8 +23,32 @@ from firebase_admin import auth as firebase_auth
 router = APIRouter(prefix="/auth", tags=["authentication"])
 logger = logging.getLogger(__name__)
 
-DB_PATH = Path(os.getenv("AUTH_DB_PATH", "backend/data/auth.db"))
-SESSION_SECRET = os.getenv("AUTH_SESSION_SECRET", "change-this-session-secret-in-production")
+DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "auth.db"
+DB_PATH = Path(os.getenv("AUTH_DB_PATH", DEFAULT_DB_PATH)).expanduser()
+
+
+def _session_secret() -> str:
+    """The key that signs session tokens.
+
+    There is deliberately no literal fallback. A default written here would be
+    published with the source, and anyone holding it could mint a valid token for any
+    user id -- no password and no database access needed. When the variable is unset a
+    random per-process key is generated instead: sessions then stop working when the
+    server restarts, which is a development inconvenience rather than a way in. Set
+    AUTH_SESSION_SECRET to keep sessions valid across restarts.
+    """
+    configured = (os.getenv("AUTH_SESSION_SECRET") or "").strip()
+    if configured:
+        return configured
+    logger.warning(
+        "AUTH_SESSION_SECRET is not set; signing sessions with a random key for this "
+        "process only. Sessions will not survive a restart. Set it to a long random "
+        "value to keep them."
+    )
+    return secrets.token_urlsafe(48)
+
+
+SESSION_SECRET = _session_secret()
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7
 PBKDF2_ITERATIONS = 200_000
 
@@ -293,3 +317,21 @@ def firebase_login(request: FirebaseRequest) -> AuthResponse:
 @router.get("/me")
 def me(authorization: str | None = Header(default=None)) -> dict:
     return {"user": _verify_session(authorization)}
+
+
+def verify_session(authorization: str | None) -> dict:
+    """The signed-in user behind an Authorization header, or 401."""
+    return _verify_session(authorization)
+
+
+def session_user_id(authorization: str | None) -> str | None:
+    """The signed-in user's id, or None when the request carries no session.
+
+    Routes that work with or without a session use this: an invalid or expired token is
+    still rejected, but a request that simply never presented one is not. It lets the
+    point-cloud endpoints run for an unauthenticated local client while still knowing
+    whose Firebase project to publish a run to when a session is present.
+    """
+    if authorization is None:
+        return None
+    return _verify_session(authorization)["id"]
