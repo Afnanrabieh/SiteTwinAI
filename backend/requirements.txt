@@ -1,6 +1,8 @@
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 python-multipart>=0.0.9,<1
+# Reads backend/.env so AUTH_SESSION_SECRET survives a restart.
+python-dotenv>=1,<2
 firebase-admin>=6.5,<8
 open3d>=0.19,<1
 numpy>=2,<3
@@ -8,3 +10,6 @@ numpy>=2,<3
 scipy>=1.11,<2
 # Writes the interactive deviation heatmap.
 plotly>=5,<8
+# Static deviation heatmap image (Student 3 module) and the PDF analysis report.
+matplotlib>=3.8,<4
+reportlab>=4,<5

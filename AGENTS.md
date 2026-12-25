@@ -2,7 +2,7 @@
 
 - Frontend routes live in `frontend/src/routes/`; keep the primary menu in `frontend/src/components/layout/nav.ts`.
 - Route pages render inside the shared `AppShell` and use the shared page header and design tokens in `frontend/src/index.css`.
-- Keep demo content in `frontend/src/features/projects/dashboard-data.ts` and `frontend/src/features/projects/projects.ts`. Mark all generated analysis and reports as illustrative; never present demo metrics as measured scan results.
+- Do not add sample projects, activity or figures to the app. The dashboard reads the signed-in user's projects and runs from Firestore (`getFirebaseOverview` in `frontend/src/features/projects/firebase-runs.ts`) and derives every figure in `frontend/src/features/projects/dashboard-summary.ts`; when there is no data it shows an empty state, and when Firestore fails it shows an error, never a fallback.
 - Keep API transport in `frontend/src/services/api.ts`. Do not bypass it when wiring the UI to FastAPI.
 - Keep the dashboard, new-project, and reports/history as the only sidebar destinations. Project workspaces remain per-project routes.
 - Keep point-cloud algorithms out of the frontend. Each stage is a thin adapter in `backend/app/services/` over a student module that keeps the algorithm: preprocessing in `student1-data-preprocessing/sitetwin/`, FPFH alignment in `registration/`, and both the gravity-aware alignment (`registration_fix.py`) and the deviation comparison (`stage3_deviation.py`) in `student3-deviation-detection/`. When a module needs to be callable from the API, give its existing functions optional parameters or extract an entry point the CLI also calls; do not copy its maths into the adapter.

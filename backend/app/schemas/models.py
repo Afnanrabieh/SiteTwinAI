@@ -305,6 +305,21 @@ class DeviationRegion(BaseModel):
     description: str
 
 
+class HeatmapStop(BaseModel):
+    position: float
+    color: str
+
+
+class HeatmapLegend(BaseModel):
+    """The colour scale the deviation module drew the heatmap with."""
+
+    colorscale: str
+    vmaxM: float
+    valueKind: Literal["absolute"]
+    stops: list[HeatmapStop]
+    cloudPoints: int | None = None
+
+
 class DeviationResult(BaseModel):
     datasetId: str
     status: Literal["completed"]
@@ -318,6 +333,14 @@ class DeviationResult(BaseModel):
     clustersFile: str
     # Null when the interactive heatmap could not be written; the numbers still stand.
     heatmapFile: str | None = None
+    # The heatmap's points with their colours and signed deviations, and a static image of
+    # the same heatmap. Null when that file could not be written for this run.
+    heatmapCloudFile: str | None = None
+    heatmapImageFile: str | None = None
+    heatmap: HeatmapLegend | None = None
+    # Names this run: its archive folder and its Firestore document. Null on runs recorded
+    # before runs had their own id.
+    runId: str | None = None
     timingsSeconds: dict[str, float]
     totalSeconds: float
     firebase: FirebaseSyncStatus | None = None

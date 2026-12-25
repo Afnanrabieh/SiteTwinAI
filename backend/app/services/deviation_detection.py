@@ -26,6 +26,8 @@ DEFAULT_MODULE_DIR = REPO_ROOT / "student3-deviation-detection"
 REPORT_FILENAME = "deviation_report.json"
 CLUSTERS_FILENAME = "deviation_clusters.csv"
 HEATMAP_FILENAME = "deviation_heatmap.html"
+HEATMAP_CLOUD_FILENAME = "deviation_heatmap_cloud.ply"
+HEATMAP_IMAGE_FILENAME = "deviation_heatmap.png"
 
 LOG = logging.getLogger(__name__)
 
@@ -142,12 +144,14 @@ def run(
 
     step = time.perf_counter()
     heatmap_written = True
+    extras = {"heatmap_cloud": False, "heatmap_image": False}
     try:
-        written = module.write_outputs(result, str(output_dir), vmax=heatmap_vmax)
+        written = module.write_outputs(result, str(output_dir), vmax=heatmap_vmax, **extras)
     except Exception as exc:  # noqa: BLE001 - the measurements must survive a plotting failure
         LOG.warning("Could not write the deviation heatmap: %s", exc)
         heatmap_written = False
-        written = module.write_outputs(result, str(output_dir), vmax=heatmap_vmax, heatmap=False)
+        written = module.write_outputs(result, str(output_dir), vmax=heatmap_vmax, heatmap=False, **extras)
+    heatmap_files = _write_heatmap_extras(module, result, output_dir, heatmap_vmax)
     outputs_seconds = time.perf_counter() - step
 
     return {
@@ -167,9 +171,99 @@ def run(
         "reportFile": Path(written["report"]).name,
         "clustersFile": Path(written["clusters"]).name,
         "heatmapFile": Path(written["heatmap"]).name if heatmap_written else None,
+        **heatmap_files,
+        "heatmap": heatmap_legend(module, heatmap_vmax, result),
         "timingsSeconds": {"analysis": analysis_seconds, "outputs": outputs_seconds},
         "totalSeconds": time.perf_counter() - started,
     }
+
+
+def _write_heatmap_extras(module: ModuleType, result: dict[str, Any], output_dir: Path, vmax: float) -> dict[str, str | None]:
+    """The coloured heatmap cloud and the static heatmap image, each on its own.
+
+    Either can fail (no matplotlib, an older module without the writer) without taking the
+    measurements or the other file with it; a missing file is reported as null.
+    """
+    files: dict[str, str | None] = {"heatmapCloudFile": None, "heatmapImageFile": None}
+    for key, writer in (("heatmapCloudFile", "write_heatmap_cloud"), ("heatmapImageFile", "write_heatmap_image")):
+        if not hasattr(module, writer):
+            continue
+        try:
+            files[key] = Path(getattr(module, writer)(result, str(output_dir), vmax)).name
+        except Exception as exc:  # noqa: BLE001 - a missing picture must not lose the measurements
+            LOG.warning("Could not write %s: %s", writer, exc)
+    return files
+
+
+def heatmap_legend(module: ModuleType, vmax: float, result: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """The colour scale the heatmap was drawn with, so a legend can show exactly that mapping."""
+    if not hasattr(module, "heatmap_colorscale"):
+        return None
+    try:
+        stops = module.heatmap_colorscale()
+    except Exception:  # noqa: BLE001
+        return None
+    points = None
+    if result is not None and hasattr(module, "heatmap_sample"):
+        points = int(len(module.heatmap_sample(result)[0]))
+    return {
+        "colorscale": "Turbo",
+        "vmaxM": float(vmax),
+        "valueKind": "absolute",
+        "stops": [{"position": float(t), "color": str(c)} for t, c in stops],
+        "cloudPoints": points,
+    }
+
+
+class ReproductionMismatch(RuntimeError):
+    """The files on disk no longer reproduce the recorded run."""
+
+
+def _close(a: Any, b: Any) -> bool:
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(a)), abs(float(b)))
+    return a == b
+
+
+def reproduce(design: Path, aligned: Path, record: dict[str, Any], output_dir: Path) -> dict[str, Path]:
+    """Write the heatmap cloud and image for a run recorded before those files existed.
+
+    The module is run again on the same files with the run's own recorded parameters, and
+    its summary must equal the recorded summary in every field. Only then are the files
+    written: a summary that differs means the inputs changed, and a heatmap drawn from them
+    would describe some other run.
+    """
+    module = _module()
+    params = record["parameters"]
+    result = module.analyze(
+        str(design), str(aligned),
+        threshold=params["thresholdM"], object_distance=params["objectDistanceM"],
+        missing_distance=params["missingDistanceM"], voxel=params["voxelSize"],
+        eps=params["eps"], min_points=params["minPoints"], min_region_points=params["minRegionPoints"],
+    )
+    summary = _rename(result["summary"], SUMMARY_KEYS)
+    expected = record["summary"]
+    different = [key for key in expected if key in summary and not _close(summary[key], expected[key])]
+    if different or len(result["regions"]) != len(record.get("regions", [])):
+        raise ReproductionMismatch(
+            "The files on disk no longer reproduce this run (" + ", ".join(different or ["regions"]) + " differ)."
+        )
+    output_dir.mkdir(parents=True, exist_ok=True)
+    vmax = float((record.get("heatmap") or {}).get("vmaxM") or 0.30)
+    files = _write_heatmap_extras(module, result, output_dir, vmax)
+    written = {
+        role: output_dir / name
+        for role, name in (("heatmapCloud", files["heatmapCloudFile"]), ("heatmapImage", files["heatmapImageFile"]))
+        if name
+    }
+    return written
+
+
+def legend_for(vmax: float) -> dict[str, Any] | None:
+    try:
+        return heatmap_legend(_module(), vmax)
+    except DeviationUnavailable:
+        return None
 
 
 def summarize(report: dict[str, Any], dataset_id: str, completed_at: str) -> dict[str, Any]:

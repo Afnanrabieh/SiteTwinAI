@@ -152,8 +152,14 @@ def sync_run(
     stage: str,
     record: dict[str, Any],
     artifacts: dict[str, Path] | None = None,
+    document_id: str | None = None,
 ) -> dict[str, Any]:
     """Store one completed run in Firestore, with its files in Cloud Storage.
+
+    ``document_id`` names the run document. The API passes the run's own id, which is also
+    the name of its folder in the run archive, so a document read back from Firestore says
+    where that run's heatmap and reports are kept. Without one, Firestore generates an id,
+    as it did for runs published before runs had ids.
 
     Returns a status describing what was written. It never raises: a run that could not
     be published is still a run that happened.
@@ -193,7 +199,8 @@ def sync_run(
 
         client = firestore.client(app=app)
         project_document = client.collection("users").document(uid).collection("projects").document(project_id)
-        run_document = project_document.collection("runs").document()
+        runs = project_document.collection("runs")
+        run_document = runs.document(document_id) if document_id else runs.document()
         run_document.set(
             {
                 **document,

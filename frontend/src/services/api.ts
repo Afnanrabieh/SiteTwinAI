@@ -2,6 +2,9 @@
 import type {
   AnalysisOptions,
   AnalysisRun,
+  ArchivedFileRole,
+  ArchivedRun,
+  ArchivedRunListing,
   CloudKind,
   CloudStage,
   DatasetState,
@@ -13,6 +16,8 @@ import type {
   ProjectCreate,
   RegistrationOptions,
   RegistrationResult,
+  ReportEntry,
+  ReportProject,
   UploadReceipt,
 } from '../types/project'
 
@@ -101,6 +106,10 @@ function runHeaders(token?: string): HeadersInit {
 export const artifactUrl = {
   deviationHeatmap: (datasetId: string) => `${API_BASE_URL}${datasetPath(datasetId)}/deviation/heatmap`,
   deviationClusters: (datasetId: string) => `${API_BASE_URL}${datasetPath(datasetId)}/deviation/clusters`,
+  runFile: (datasetId: string, runId: string, role: ArchivedFileRole) =>
+    `${API_BASE_URL}${datasetPath(datasetId)}/runs/${encodeURIComponent(runId)}/files/${role}`,
+  report: (datasetId: string, runId: string, reportId: string) =>
+    `${API_BASE_URL}${datasetPath(datasetId)}/runs/${encodeURIComponent(runId)}/reports/${encodeURIComponent(reportId)}`,
 }
 
 export const api = {
@@ -174,6 +183,23 @@ export const api = {
     // analysis button calls; the per-stage endpoints above remain what the workspace
     // pages use. A run already in flight for this dataset is refused with 409 rather
     // than started twice.
+    // Archived runs: one completed run's own figures, heatmap and saved reports. A run
+    // recorded before archiving is matched by its completion time and adopted only when
+    // the files on disk still reproduce it.
+    runs: (datasetId: string) => request<ArchivedRunListing[]>(`${datasetPath(datasetId)}/runs`),
+    archivedRun: (datasetId: string, runId: string, match: { completedAt?: string; projectId?: string } = {}) => {
+      const query = new URLSearchParams(
+        Object.entries(match).filter((entry): entry is [string, string] => Boolean(entry[1])),
+      ).toString()
+      return request<ArchivedRun>(`${datasetPath(datasetId)}/runs/${encodeURIComponent(runId)}${query ? `?${query}` : ''}`)
+    },
+    heatmapCloud: (datasetId: string, runId: string) =>
+      requestBuffer(`${datasetPath(datasetId)}/runs/${encodeURIComponent(runId)}/files/heatmapCloud`),
+    createReport: (datasetId: string, runId: string, project: ReportProject) =>
+      request<ReportEntry>(`${datasetPath(datasetId)}/runs/${encodeURIComponent(runId)}/reports`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project }),
+      }),
+
     analysis: (datasetId: string) => request<AnalysisRun>(`${datasetPath(datasetId)}/analysis`),
     runAnalysis: (datasetId: string, options: AnalysisOptions, token?: string) =>
       request<AnalysisRun>(`${datasetPath(datasetId)}/analysis`, {

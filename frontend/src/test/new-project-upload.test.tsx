@@ -37,7 +37,6 @@ vi.mock('../services/api', () => ({
 vi.mock('../features/projects/firebase-projects', () => ({
   saveFirebaseProject,
   getFirebaseUid: (id: string) => id.replace('firebase:', ''),
-  getFirebaseDashboardMetrics: vi.fn(async () => ({ totalProjects: 0, scansAnalyzed: 0, deviationsFlagged: 0, averageConformance: null })),
 }))
 
 const bounds = { min: [0, 0, 0], max: [4, 3, 2.8], dimensions: [4, 3, 2.8] }

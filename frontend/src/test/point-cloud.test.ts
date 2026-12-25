@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { Color, SRGBColorSpace } from 'three'
 import {
   CloudDecodeError, decodeCloud, formatBytes, formatExtent, formatPercent, formatSeconds, sharedFrame, toDatasetId, toDisplayPositions,
 } from '../features/pointcloud/point-cloud'
@@ -55,6 +56,56 @@ describe('point cloud decoding', () => {
 
   it('falls back to a usable frame when there is nothing to draw', () => {
     expect(sharedFrame([])).toEqual({ center: [0, 0, 0], radius: 1 })
+  })
+
+  it('reads the heatmap cloud the deviation module writes: colours and signed deviation', () => {
+    // The exact layout of write_heatmap_cloud() in stage3_deviation.py.
+    const rows: [number, number, number, number, number, number, number][] = [
+      [0, 0, 0, 48, 18, 59, 0.0],
+      [1, 2, 3, 122, 4, 3, -0.31],
+    ]
+    const header = [
+      'ply', 'format binary_little_endian 1.0', `element vertex ${rows.length}`,
+      'property float x', 'property float y', 'property float z',
+      'property uchar red', 'property uchar green', 'property uchar blue',
+      'property float deviation', 'end_header', '',
+    ].join('\n')
+    const stride = 19
+    const buffer = new ArrayBuffer(header.length + rows.length * stride)
+    const bytes = new Uint8Array(buffer)
+    for (let index = 0; index < header.length; index += 1) bytes[index] = header.charCodeAt(index)
+    const view = new DataView(buffer)
+    rows.forEach(([x, y, z, r, g, b, d], at) => {
+      const offset = header.length + at * stride
+      view.setFloat32(offset, x, true)
+      view.setFloat32(offset + 4, y, true)
+      view.setFloat32(offset + 8, z, true)
+      view.setUint8(offset + 12, r)
+      view.setUint8(offset + 13, g)
+      view.setUint8(offset + 14, b)
+      view.setFloat32(offset + 15, d, true)
+    })
+
+    const cloud = decodeCloud(buffer)
+    expect(cloud.count).toBe(2)
+    expect(Array.from(cloud.positions.slice(3, 6))).toEqual([1, 2, 3])
+    expect(cloud.colors).toBeDefined()
+    // The loader keeps colours in three.js's linear working space, as THREE.Color('#hex')
+    // does, so they match the module's sRGB bytes once converted the same way.
+    const expected = [[48, 18, 59], [122, 4, 3]].flatMap(([r, g, b]) => {
+      const colour = new Color().setRGB(r / 255, g / 255, b / 255, SRGBColorSpace)
+      return [colour.r, colour.g, colour.b]
+    })
+    Array.from(cloud.colors!).forEach((value, at) => expect(value).toBeCloseTo(expected[at], 2))
+    expect(cloud.deviation).toBeDefined()
+    expect(cloud.deviation![0]).toBe(0)
+    expect(cloud.deviation![1]).toBeCloseTo(-0.31, 5)
+  })
+
+  it('leaves colours and deviation out for a plain cloud', () => {
+    const cloud = decodeCloud(plyBuffer(vertices))
+    expect(cloud.colors).toBeUndefined()
+    expect(cloud.deviation).toBeUndefined()
   })
 })
 

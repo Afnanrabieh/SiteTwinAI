@@ -1,7 +1,9 @@
 """
 SiteTwin AI - Stage 3: Deviation Detection
 Input : design model (.ply) + as-built scan ALREADY ALIGNED to the design (aligned_source.ply)
-Output: deviation_report.json, deviation_clusters.csv, deviation_heatmap.html
+Output: deviation_report.json, deviation_clusters.csv, deviation_heatmap.html,
+        deviation_heatmap_cloud.ply (the heatmap's points, coloured, with each point's signed deviation)
+        and deviation_heatmap.png (a static 3D view + top view of the same heatmap, for reports)
 
 Method
   1. crop the scan to the design bounding box (+margin) so other rooms are ignored
@@ -194,9 +196,7 @@ def write_heatmap(result, out, vmax=0.30):
     import plotly.graph_objects as go
     d_pts, s_pts, signed, clean = (result["design_points"], result["scan_points"],
                                    result["signed"], result["regions"])
-    rng = np.random.default_rng(0)
-    sel = rng.choice(len(s_pts), min(120000, len(s_pts)), replace=False)
-    dsel = rng.choice(len(d_pts), min(40000, len(d_pts)), replace=False)
+    sel, dsel = heatmap_sample(result)
     fig = go.Figure()
     fig.add_trace(go.Scatter3d(x=d_pts[dsel, 0], y=d_pts[dsel, 1], z=d_pts[dsel, 2], mode="markers",
                                marker=dict(size=1, color="lightgray", opacity=0.25), name="Design (gray)"))
@@ -217,8 +217,109 @@ def write_heatmap(result, out, vmax=0.30):
     return target
 
 
-def write_outputs(result, out, vmax=0.30, heatmap=True):
-    """Write the report, the cluster table and the heatmap. Returns the paths written."""
+def heatmap_sample(result):
+    """The scan and design points the heatmap draws: the same seeded sample every time,
+    so the interactive page, the coloured cloud and the static image show identical points."""
+    rng = np.random.default_rng(0)
+    sel = rng.choice(len(result["scan_points"]), min(120000, len(result["scan_points"])), replace=False)
+    dsel = rng.choice(len(result["design_points"]), min(40000, len(result["design_points"])), replace=False)
+    return sel, dsel
+
+
+def heatmap_colorscale():
+    """The heatmap's colour scale as [(position 0..1, '#rrggbb'), ...]: Plotly's "Turbo",
+    exactly the stops write_heatmap() hands to Plotly. Position 0 is a deviation of 0 m and
+    position 1 is `vmax` and above."""
+    from plotly.colors import get_colorscale
+    return [(float(t), str(c)) for t, c in get_colorscale("Turbo")]
+
+
+def heatmap_colors(abs_dev, vmax=0.30):
+    """RGB (0-255) for each |deviation|, interpolated linearly between the Turbo stops the way
+    Plotly does, with cmin=0 and cmax=vmax as in write_heatmap()."""
+    stops = heatmap_colorscale()
+    pos = np.array([t for t, _ in stops])
+    rgb = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for _, c in stops], dtype=float)
+    t = np.clip(np.nan_to_num(np.asarray(abs_dev, dtype=float), nan=0.0) / vmax, 0, 1)
+    return np.stack([np.interp(t, pos, rgb[:, k]) for k in range(3)], axis=1).round().astype(np.uint8)
+
+
+def write_heatmap_cloud(result, out, vmax=0.30):
+    """The heatmap's scan points as a binary PLY: x, y, z, the heatmap colour, and the signed
+    deviation in metres (+ toward the room, - behind the design surface). Returns the path."""
+    sel, _ = heatmap_sample(result)
+    pts = result["scan_points"][sel].astype("<f4")
+    signed = result["signed"][sel].astype("<f4")
+    rgb = heatmap_colors(np.abs(signed), vmax)
+    vertex = np.empty(len(sel), dtype=[("x", "<f4"), ("y", "<f4"), ("z", "<f4"),
+                                         ("red", "u1"), ("green", "u1"), ("blue", "u1"), ("deviation", "<f4")])
+    vertex["x"], vertex["y"], vertex["z"] = pts[:, 0], pts[:, 1], pts[:, 2]
+    vertex["red"], vertex["green"], vertex["blue"] = rgb[:, 0], rgb[:, 1], rgb[:, 2]
+    vertex["deviation"] = signed
+    header = ("ply\nformat binary_little_endian 1.0\n"
+              f"comment SiteTwin AI deviation heatmap, Turbo 0..{vmax} m on |deviation|\n"
+              f"element vertex {len(sel)}\n"
+              "property float x\nproperty float y\nproperty float z\n"
+              "property uchar red\nproperty uchar green\nproperty uchar blue\n"
+              "property float deviation\nend_header\n")
+    target = os.path.join(out, "deviation_heatmap_cloud.ply")
+    with open(target, "wb") as f:
+        f.write(header.encode("ascii"))
+        f.write(vertex.tobytes())
+    return target
+
+
+def write_heatmap_image(result, out, vmax=0.30):
+    """Static figure of the same heatmap, laid out like wall_move_20cm.png: a 3D view and a top
+    view side by side, the design in grey, the scan coloured by |deviation| with a colour bar,
+    the tolerance marked on the bar and the largest regions labelled. Returns the path."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.ticker
+    from matplotlib.colors import LinearSegmentedColormap
+
+    d_pts, s_pts, signed, clean = (result["design_points"], result["scan_points"],
+                                   result["signed"], result["regions"])
+    threshold = result["summary"]["threshold_m"]
+    sel, dsel = heatmap_sample(result)
+    cmap = LinearSegmentedColormap.from_list("plotly_turbo", heatmap_colorscale())
+    p, v = s_pts[sel], np.abs(signed[sel])
+    order = np.argsort(v)                                   # larger deviations drawn on top
+    p, v = p[order], v[order]
+
+    fig = plt.figure(figsize=(14, 6))
+    ax = fig.add_subplot(1, 2, 1, projection="3d")
+    dsub = dsel[: min(len(dsel), 20000)]
+    ax.scatter(d_pts[dsub, 0], d_pts[dsub, 1], d_pts[dsub, 2], s=0.2, c="lightgray", alpha=0.25, depthshade=False)
+    ax.scatter(p[:, 0], p[:, 1], p[:, 2], s=0.5, c=v, cmap=cmap, vmin=0, vmax=vmax, depthshade=False)
+    ax.set_box_aspect(np.ptp(s_pts, axis=0) + 1e-6); ax.view_init(elev=22, azim=-60)
+    ax.set_title("3D view"); ax.set_xlabel("X (m)"); ax.set_ylabel("Y (m)"); ax.set_zlabel("Z (m)")
+    ax.zaxis.set_major_locator(matplotlib.ticker.MaxNLocator(3))
+
+    ax2 = fig.add_subplot(1, 2, 2)
+    ax2.scatter(d_pts[dsel, 0], d_pts[dsel, 1], s=0.2, c="lightgray")
+    sc = ax2.scatter(p[:, 0], p[:, 1], s=0.6, c=v, cmap=cmap, vmin=0, vmax=vmax)
+    for r in clean[:15]:
+        ax2.annotate(f"#{r['id']}", xy=(r["centroid"][0], r["centroid"][1]), fontsize=9, color="black",
+                     ha="center", va="center", bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.75))
+    ax2.set_aspect("equal"); ax2.set_title("Top view"); ax2.set_xlabel("X (m)"); ax2.set_ylabel("Y (m)")
+    bar = fig.colorbar(sc, ax=[ax, ax2], fraction=0.025, pad=0.02)
+    marked = threshold <= vmax
+    bar.set_label(f"|deviation| (m); dashed line = tolerance {threshold:g} m" if marked
+                  else f"|deviation| (m); tolerance {threshold:g} m is above the scale")
+    if marked:
+        bar.ax.axhline(threshold, color="white", lw=2.4)
+        bar.ax.axhline(threshold, color="black", lw=1, ls="--")
+    fig.suptitle("SiteTwin AI - deviation heatmap (as-built coloured by distance to the design)", fontsize=14)
+    target = os.path.join(out, "deviation_heatmap.png")
+    fig.savefig(target, dpi=130, bbox_inches="tight")
+    plt.close(fig)
+    return target
+
+
+def write_outputs(result, out, vmax=0.30, heatmap=True, heatmap_cloud=True, heatmap_image=True):
+    """Write the report, the cluster table and the heatmap outputs. Returns the paths written."""
     os.makedirs(out, exist_ok=True)
     summary, clean = result["summary"], result["regions"]
 
@@ -238,6 +339,10 @@ def write_outputs(result, out, vmax=0.30, heatmap=True):
     paths = {"report": report_path, "clusters": clusters_path}
     if heatmap:
         paths["heatmap"] = write_heatmap(result, out, vmax)
+    if heatmap_cloud:
+        paths["heatmap_cloud"] = write_heatmap_cloud(result, out, vmax)
+    if heatmap_image:
+        paths["heatmap_image"] = write_heatmap_image(result, out, vmax)
     return paths
 
 

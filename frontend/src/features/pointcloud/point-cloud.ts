@@ -7,6 +7,10 @@ import type { CloudBounds } from '../../types/project'
 export interface DecodedCloud {
   /** Source-frame coordinates as x, y, z triples. */
   positions: Float32Array
+  /** Per-point colours (0..1 r, g, b triples) when the file carries them. */
+  colors?: Float32Array
+  /** A per-point `deviation` property (signed metres) when the file carries one. */
+  deviation?: Float32Array
   count: number
   min: [number, number, number]
   max: [number, number, number]
@@ -30,7 +34,10 @@ export class CloudDecodeError extends Error {}
 export function decodeCloud(buffer: ArrayBuffer): DecodedCloud {
   let geometry
   try {
-    geometry = new PLYLoader().parse(buffer)
+    const loader = new PLYLoader()
+    // The deviation heatmap cloud carries each point's signed deviation as a float property.
+    loader.setCustomPropertyNameMapping({ deviation: ['deviation'] })
+    geometry = loader.parse(buffer)
   } catch (error: unknown) {
     throw new CloudDecodeError(error instanceof Error ? error.message : 'The PLY file could not be parsed.')
   }
@@ -52,8 +59,19 @@ export function decodeCloud(buffer: ArrayBuffer): DecodedCloud {
       if (value > max[axis]) max[axis] = value
     }
   }
+  const colorAttribute = geometry.getAttribute('color')
+  const colors = colorAttribute && colorAttribute.count === count
+    ? Float32Array.from({ length: count * 3 }, (_, at) => colorAttribute.getComponent(Math.floor(at / 3), at % 3))
+    : undefined
+  // With the custom mapping set, the loader adds a `deviation` attribute to every cloud and
+  // fills it with NaN when the file has no such property; that is no deviation at all.
+  const deviationAttribute = geometry.getAttribute('deviation')
+  const deviationValues = deviationAttribute && deviationAttribute.count === count
+    ? Float32Array.from({ length: count }, (_, at) => deviationAttribute.getX(at))
+    : undefined
+  const deviation = deviationValues?.some(Number.isFinite) ? deviationValues : undefined
   geometry.dispose()
-  return { positions, count, min, max }
+  return { positions, colors, deviation, count, min, max }
 }
 
 /** One frame for several clouds, so design and as-built keep their real offset. */
