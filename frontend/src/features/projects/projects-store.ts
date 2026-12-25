@@ -1,13 +1,39 @@
-import { demoProjects, type Project } from './projects'
+// The project records this browser knows about.
+//
+// For a signed-in Firebase user the records in Firestore are the source of truth; this
+// store is the local copy the project pages and the header read synchronously. It starts
+// empty: there is no seed data, and nothing is shown for a project the user did not make.
+import type { Project } from './projects'
 
 const STORAGE_KEY = 'sitetwin.demo-projects.v1'
 
+/**
+ * Ids of the illustrative records earlier versions seeded this store with. A browser that
+ * ran one of those versions still holds them in localStorage, so they are removed when
+ * read. A record the user uploaded files for is never one of them, whatever its id.
+ */
+const LEGACY_SAMPLE_IDS = new Set([
+  'prj-1042', 'prj-1038', 'prj-1035', 'prj-1031', 'prj-1029', 'prj-1024',
+  'prj-1020', 'prj-1018', 'prj-1015', 'prj-1011', 'prj-1008', 'prj-1003',
+])
+
+function isLegacySample(project: Project): boolean {
+  return LEGACY_SAMPLE_IDS.has(project.id) && project.uploadStatus !== 'uploaded' && !project.datasetId
+}
+
+function writeProjects(projects: Project[]): void {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
+}
+
 function readProjects(): Project[] {
   const saved = localStorage.getItem(STORAGE_KEY)
-  if (!saved) return [...demoProjects]
+  if (!saved) return []
   const parsed: unknown = JSON.parse(saved)
-  if (!Array.isArray(parsed)) throw new Error('Saved demo projects have an invalid format.')
-  return parsed as Project[]
+  if (!Array.isArray(parsed)) throw new Error('Saved projects have an invalid format.')
+  const projects = parsed as Project[]
+  const kept = projects.filter((project) => !isLegacySample(project))
+  if (kept.length !== projects.length) writeProjects(kept)
+  return kept
 }
 
 export function getProjects(): Project[] {
@@ -33,7 +59,7 @@ export function createProject(
 ): Project {
   const project: Project = {
     ...input,
-    id: input.id ?? `demo-${Date.now().toString(36)}`,
+    id: input.id ?? `project-${Date.now().toString(36)}`,
     code: `ST-${Math.floor(100 + Math.random() * 900)}`,
     updatedAt: 'Just now',
     status: 'Pending',
@@ -45,8 +71,7 @@ export function createProject(
     files: input.files ?? [],
     createdAt: input.createdAt ?? new Date().toISOString(),
   }
-  const projects = [project, ...readProjects()]
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
+  writeProjects([project, ...readProjects()])
   return project
 }
 
@@ -55,5 +80,19 @@ export function saveProject(project: Project): void {
   const index = projects.findIndex((item) => item.id === project.id)
   if (index >= 0) projects[index] = project
   else projects.unshift(project)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
+  writeProjects(projects)
+}
+
+/**
+ * Bring the local copy in step with the projects read from Firestore.
+ *
+ * Each Firestore record replaces the local one with the same id, so a project created on
+ * another machine can be opened here. Local records Firestore does not hold are kept:
+ * a project whose Firebase save failed still exists in this browser, and removing it
+ * would lose the only record of its uploaded files.
+ */
+export function cacheProjects(remote: Project[]): void {
+  const byId = new Map(readProjects().map((project) => [project.id, project]))
+  for (const project of remote) byId.set(project.id, { ...byId.get(project.id), ...project })
+  writeProjects([...byId.values()])
 }

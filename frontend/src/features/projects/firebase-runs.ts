@@ -7,15 +7,15 @@
 // this file computes a figure of its own.
 import { collection, getDocs, limit, query } from 'firebase/firestore'
 import { db } from '../auth/firebase'
-import { getFirebaseUid } from './firebase-projects'
+import { getFirebaseUid, toFirebaseProject, type FirebaseProjectRecord } from './firebase-projects'
 import type {
   AnalysisArtifact, AnalysisMetrics, AnalysisStageName, AnalysisStageOutcome,
   AnalysisStatus, DeviationParameters, DeviationRegion, DeviationSummary, FirebaseArtifact,
   RegistrationMetrics, RegistrationMethod, RegistrationVerdict, TransformationMagnitude,
 } from '../../types/project'
 
-/** Projects scanned per read, and runs per project. Enough for a session's history. */
-const PROJECT_LIMIT = 40
+/** Projects read per overview, and runs per project. */
+const PROJECT_LIMIT = 100
 const RUN_LIMIT = 25
 
 interface SyncedRunBase {
@@ -176,13 +176,21 @@ function toRun(id: string, projectId: string, data: Record<string, unknown>): Sy
   return null
 }
 
+/** The signed-in user's projects and every run published under them. */
+export interface FirebaseOverview {
+  projects: FirebaseProjectRecord[]
+  /** Newest first. */
+  runs: SyncedRun[]
+}
+
 /**
- * Every published run for this user, newest first.
+ * Every project document and every published run for this user, in one pass.
  *
  * Runs are read per project rather than with one collection-group query, so the
- * Firestore rules in firestore.rules are enough and no extra index is needed.
+ * Firestore rules in firestore.rules are enough and no extra index is needed. Only the
+ * user's own path is read: `users/{uid}/projects/{projectId}/runs/{runId}`.
  */
-export async function getSyncedRuns(userId: string): Promise<SyncedRun[]> {
+export async function getFirebaseOverview(userId: string): Promise<FirebaseOverview> {
   const uid = getFirebaseUid(userId)
   const projects = await getDocs(query(collection(db, 'users', uid, 'projects'), limit(PROJECT_LIMIT)))
 
@@ -193,7 +201,15 @@ export async function getSyncedRuns(userId: string): Promise<SyncedRun[]> {
       .filter((run): run is SyncedRun => run !== null)
   }))
 
-  return perProject.flat().sort((a, b) => runTime(b).localeCompare(runTime(a)))
+  return {
+    projects: projects.docs.map((project) => toFirebaseProject(project.id, project.data())),
+    runs: perProject.flat().sort((a, b) => runTime(b).localeCompare(runTime(a))),
+  }
+}
+
+/** Every published run for this user, newest first. */
+export async function getSyncedRuns(userId: string): Promise<SyncedRun[]> {
+  return (await getFirebaseOverview(userId)).runs
 }
 
 /** When a run happened, for ordering: a run still in flight is ordered by its start. */
@@ -220,4 +236,16 @@ export async function getProjectAnalysisRuns(
     .map((run) => toAnalysisRun(run.id, projectId, run.data()))
     .filter((run): run is SyncedAnalysisRun => run !== null)
     .sort((a, b) => (b.completedAt ?? b.startedAt).localeCompare(a.completedAt ?? a.startedAt))
+}
+
+/** Every published run of one project, of any stage, newest first. */
+export async function getProjectRuns(userId: string, projectId: string): Promise<SyncedRun[]> {
+  const uid = getFirebaseUid(userId)
+  const snapshot = await getDocs(
+    query(collection(db, 'users', uid, 'projects', projectId, 'runs'), limit(RUN_LIMIT)),
+  )
+  return snapshot.docs
+    .map((run) => toRun(run.id, projectId, run.data()))
+    .filter((run): run is SyncedRun => run !== null)
+    .sort((a, b) => runTime(b).localeCompare(runTime(a)))
 }

@@ -1,11 +1,12 @@
 import type { ProjectStatus } from '../../features/projects/projects'
 
-export default function StatusBadge({ status }: { status: ProjectStatus }) {
+/** `label` replaces the visible text while keeping the colour of `status`. */
+export default function StatusBadge({ status, label }: { status: ProjectStatus; label?: string }) {
   const state = status.toLowerCase()
   return (
     <span className={`status-badge status-${state}`}>
       <i />
-      {status}
+      {label ?? status}
     </span>
   )
 }

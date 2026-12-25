@@ -22,6 +22,8 @@ backend/sitetwinai-firebase.json
 backend/*service-account*.json
 # Local backend data workspace: uploaded/processed clouds and the dev account database
 backend/data/pointcloud/
+# Archived runs (heatmaps, reports) are local results, not source
+backend/data/runs/
 backend/data/auth.db
 # Local authentication databases
 **/auth.db

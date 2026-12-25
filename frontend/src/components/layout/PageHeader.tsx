@@ -1,6 +1,5 @@
-import { Bell, Box, ChevronDown, CircleHelp, LogOut, Menu, Settings, UserRound } from 'lucide-react'
+import { Box, ChevronDown, CircleHelp, LogOut, Menu, Settings, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { notifications } from '../../features/projects/dashboard-data'
 import { getProjects } from '../../features/projects/projects-store'
 import useShell from './use-shell'
 import { useAuth } from '../../features/auth/auth'
@@ -60,18 +59,8 @@ export default function PageHeader() {
         <i><b style={{ width: `${progress}%` }} /></i>
       </div>
       <div className="header-actions">
-        <details className="menu-popover">
-          <summary className="icon-button notification-button" aria-label="Notifications">
-            <Bell size={18} /><span className="notification-count">{notifications.length}</span>
-          </summary>
-          <div className="popover-card notifications-card">
-            <div className="popover-heading"><strong>Notifications</strong><span>2 new</span></div>
-            {notifications.map((item) => <div className="notification-row" key={item.id}><i /><div><strong>{item.title}</strong><p>{item.detail}</p><small>{item.time}</small></div></div>)}
-            <button className="text-action" onClick={() => notify('You are all caught up.')}>Mark all as read</button>
-          </div>
-        </details>
         <details className="menu-popover profile-popover">
-          <summary className="profile-trigger"><span className="avatar">{user?.initials || 'ML'}</span><span className="profile-trigger-name">{user?.name || 'Maya Levin'}</span><ChevronDown size={14} /></summary>
+          <summary className="profile-trigger"><span className="avatar">{user?.initials || '?'}</span><span className="profile-trigger-name">{user?.name || 'Signed in'}</span><ChevronDown size={14} /></summary>
           <div className="popover-card profile-menu">
             <button onClick={() => navigate('/settings')}><UserRound size={15} />My profile</button>
             <button onClick={() => navigate('/settings')}><Settings size={15} />Account settings</button>

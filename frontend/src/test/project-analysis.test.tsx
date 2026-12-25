@@ -8,6 +8,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { saveProject } from '../features/projects/projects-store'
 import type { AnalysisMetrics, AnalysisRun, DeviationRegion } from '../types/project'
 
 afterEach(cleanup)
@@ -212,6 +213,18 @@ function renderProject() {
 describe('project analysis page', () => {
   beforeEach(() => {
     localStorage.clear()
+    // The store has no seed records, so the project under test is created here, as the
+    // New Project form would after uploading both clouds.
+    saveProject({
+      id: 'prj-1042', name: 'Test Survey Block', code: 'ST-104', client: 'Test client',
+      location: 'Test site', level: 'Level 01', updatedAt: '2026-12-15T10:00:00Z', status: 'Pending',
+      deviations: 0, maxDeviationMm: 0, conformance: 0, points: 0, registrationRms: 0,
+      datasetId: 'prj-1042', uploadStatus: 'uploaded',
+      files: [
+        { kind: 'Design model', name: 'design.ply', size: '469 KB', storedName: 'design.ply', sizeBytes: 480148 },
+        { kind: 'As-built scan', name: 'as_built.ply', size: '508 KB', storedName: 'as_built.ply', sizeBytes: 520148 },
+      ],
+    })
     pointCloud.state.mockReset().mockResolvedValue(readyState)
     pointCloud.analysis.mockReset().mockRejectedValue(notFound())
     pointCloud.runAnalysis.mockReset()

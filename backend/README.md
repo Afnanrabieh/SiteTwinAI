@@ -12,7 +12,7 @@ python -m pip install -r backend/requirements.txt
 python -m uvicorn app.main:app --reload --app-dir backend --host 127.0.0.1 --port 8001
 ```
 
-`backend/.env.example` documents the optional `ALLOWED_ORIGINS` setting. Uvicorn does not load `.env` files automatically; set the environment variable in the shell if overriding the local defaults.
+`backend/.env.example` documents the available settings. The application package loads `backend/.env` on import, so values placed there reach the server without being exported in the shell; variables already set in the environment take precedence. Copy it to `backend/.env` and set `AUTH_SESSION_SECRET` to a long random value -- without it each start signs sessions with a throwaway key and everyone signed in is logged out on the next restart.
 
 ## Point-cloud processing
 

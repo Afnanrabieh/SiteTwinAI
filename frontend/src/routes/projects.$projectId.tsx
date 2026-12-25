@@ -16,7 +16,7 @@ import {
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
 import { rankRegions, useProjectAnalysis, type ProjectAnalysis } from '../features/analysis/project-analysis'
-import { downloadAnalysisReport } from '../features/analysis/report-actions'
+import { describeError, generateAndOpenReport, reportProject } from '../features/analysis/run-reports'
 import { getProject } from '../features/projects/projects-store'
 import { formatPoints } from '../features/projects/projects'
 import { formatCount, formatPercent, formatSeconds } from '../features/pointcloud/point-cloud'
@@ -291,10 +291,13 @@ export default function ProjectAnalysisRoute() {
     if (!completed || !project) return
     // Only ever written from a run that completed; `completed` is null otherwise.
     try {
-      await downloadAnalysisReport(project, completed)
-      notify('Report downloaded from this run’s measured figures.')
+      await generateAndOpenReport(
+        { datasetId: completed.datasetId, runId: completed.runId, projectId: project.id },
+        reportProject(project, project.id),
+      )
+      notify('Report generated from this run’s archived measurements and heatmap. It is saved under History.')
     } catch (error: unknown) {
-      notify(error instanceof Error ? `Could not create the report: ${error.message}` : 'Could not create the report.')
+      notify(`Could not create the report: ${describeError(error, 'unknown error')}`)
     }
   }
 
@@ -327,7 +330,7 @@ export default function ProjectAnalysisRoute() {
               <Boxes size={14} /> Point cloud pipeline
             </Link>
             <button className="button button-outline" onClick={handleReport} disabled={!completed}>
-              <ArrowDownToLine size={15} /> Download report
+              <ArrowDownToLine size={15} /> Generate report
             </button>
             <button
               className="button button-dark"

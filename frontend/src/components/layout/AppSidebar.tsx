@@ -1,6 +1,5 @@
 import { ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { currentUser } from '../../features/projects/dashboard-data'
 import Logo from '../common/Logo'
 import { sidebarItems } from './nav'
 import useShell from './use-shell'
@@ -37,8 +36,8 @@ export default function AppSidebar() {
         <div className="sidebar-bottom">
           <button className="sidebar-link sidebar-quiet" onClick={() => notify('Help center is coming soon.')}><HelpCircle size={18} /><span>Help center</span></button>
           <div className="sidebar-profile">
-            <span className="avatar">{user?.initials || currentUser.initials}</span>
-            <span className="profile-copy"><strong>{user?.name || currentUser.name}</strong><small>{user?.provider === 'google' ? 'Google account' : 'Project engineer'}</small></span>
+            <span className="avatar">{user?.initials || '?'}</span>
+            <span className="profile-copy"><strong>{user?.name || 'Signed in'}</strong><small>{user?.provider === 'google' ? 'Google account' : 'SiteTwin account'}</small></span>
             <button className="collapse-toggle" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
               {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
             </button>

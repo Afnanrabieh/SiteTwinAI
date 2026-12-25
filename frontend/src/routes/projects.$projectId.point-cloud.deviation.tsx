@@ -10,6 +10,8 @@ import {
   Ruler, TriangleAlert,
 } from 'lucide-react'
 import SectionLabel from '../components/common/SectionLabel'
+import DeviationHeatmapSection from '../components/workspace/DeviationHeatmapSection'
+import useShell from '../components/layout/use-shell'
 import { artifactUrl } from '../services/api'
 import { formatCount, formatPercent, formatSeconds } from '../features/pointcloud/point-cloud'
 import {
@@ -67,9 +69,10 @@ function RegionRow({ region }: { region: DeviationRegion }) {
 
 export default function PointCloudDeviationRoute() {
   const {
-    datasetId, state, registration, deviation, deviationError, deviationOptions,
-    setDeviationOptions, canDetect, runDeviation, busy,
+    projectId, datasetId, state, registration, deviation, deviationError, deviationOptions,
+    setDeviationOptions, canDetect, runDeviation, busy, result, ready,
   } = useWorkspace()
+  const { notify } = useShell()
   const [typeFilter, setTypeFilter] = useState<'all' | DeviationRegionType>('all')
 
   const regions = useMemo(() => {
@@ -239,8 +242,18 @@ export default function PointCloudDeviationRoute() {
               </div>
             )}
 
+            <DeviationHeatmapSection
+              datasetId={datasetId}
+              projectId={projectId}
+              deviation={deviation}
+              registration={registration}
+              preprocessing={result}
+              ready={ready}
+              notify={notify}
+            />
+
             <div className="panel-heading deviation-filter-heading">
-              <div><SectionLabel number="05">DETECTED REGIONS</SectionLabel><h3>Region list <span>{regions.length}</span></h3></div>
+              <div><SectionLabel number="06">DETECTED REGIONS</SectionLabel><h3>Region list <span>{regions.length}</span></h3></div>
               <div className="viewer-modes stage-pick" role="tablist" aria-label="Region type">
                 {counts.map((filter) => (
                   <button
@@ -299,7 +312,7 @@ export default function PointCloudDeviationRoute() {
 
       <section className="pipeline-section">
         <div className="panel-heading">
-          <div><SectionLabel number="06">HOW THE COMPARISON WORKS</SectionLabel><h3>Four passes over the two clouds</h3></div>
+          <div><SectionLabel number="07">HOW THE COMPARISON WORKS</SectionLabel><h3>Four passes over the two clouds</h3></div>
           <span className="stage-badge stage-note">Open3D and SciPy, via the deviation module</span>
         </div>
         <div className="operation-grid">

@@ -1,191 +1,303 @@
-import { Activity, ArrowRight, ArrowUpRight, Box, Check, ChevronRight, CircleAlert, Play, Ruler, ScanLine, TrendingUp } from 'lucide-react'
+// The dashboard: the signed-in user's own projects, what has been measured for them, and
+// where to continue. Every project, figure and analysis on this page is read from
+// Firestore (`users/{uid}/projects` and the `runs` beneath each project) or from the
+// backend's dataset state; when there is nothing to read, the page says so.
+import {
+  ArrowRight, ArrowUpRight, Box, Boxes, Check, CircleAlert, FolderPlus, Play, RotateCcw,
+  ScanLine, TrendingUp, TriangleAlert, X,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import { activityFeed, featuredProjects } from '../features/projects/dashboard-data'
 import { useAuth } from '../features/auth/auth'
-import type { FirebaseDashboardMetrics } from '../features/projects/firebase-projects'
-import { formatDeviation } from '../features/projects/projects'
+import { useDashboard } from '../features/projects/use-dashboard'
+import type { LatestAttempt, ProjectSummary } from '../features/projects/dashboard-summary'
 import AppStatCard from '../components/common/StatCard'
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
 import WorkflowStrip from '../components/common/WorkflowStrip'
-import { getProjects } from '../features/projects/projects-store'
 import heroScan from '../assets/images/lidar-scan-interior.jpg'
-import sectionScan from '../assets/images/point-cloud-section.jpg'
-import cloudImage from '../assets/pointcloud-dark.svg'
 
-const statIcons = { projects: Box, scan: ScanLine, deviation: CircleAlert, conformance: TrendingUp }
-const emptyMetrics: FirebaseDashboardMetrics = {
-  totalProjects: 0,
-  scansAnalyzed: 0,
-  deviationsFlagged: 0,
-  averageConformance: null,
+const RECENT_LIMIT = 6
+
+function formatDate(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return null
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+function formatDateTime(iso: string): string {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+/** The badge for a project's analysis, from its newest run rather than the stored record. */
+function analysisBadge(item: ProjectSummary) {
+  const attempt = item.latestAttempt
+  if (!attempt) return <StatusBadge status="Pending" label="Not analysed" />
+  if (attempt.status === 'running') return <StatusBadge status="Processing" label="Running" />
+  if (attempt.status === 'failed') return <StatusBadge status="Failed" label="Last run failed" />
+  return <StatusBadge status="Completed" />
+}
+
+function FileFlag({ present, label }: { present: boolean; label: string }) {
+  return (
+    <span className={`file-flag ${present ? 'is-present' : 'is-missing'}`}>
+      {present ? <Check size={11} /> : <X size={11} />} {label}
+    </span>
+  )
+}
+
+function ProjectRow({ item }: { item: ProjectSummary }) {
+  const { project, latestResult } = item
+  const created = formatDate(project.createdAt)
+  const updated = formatDate(item.activityAt)
+  return (
+    <li className="project-row">
+      <Link to={`/projects/${project.id}`} className="project-row-link" aria-label={`Open ${project.name}`}>
+        <span className="project-glyph"><Box size={15} /></span>
+        <span className="project-row-main">
+          <strong>{project.name}</strong>
+          <small>
+            <code>{project.id}</code>
+            {created && <> · Created {created}</>}
+            {updated && updated !== created && <> · Updated {updated}</>}
+          </small>
+          <span className="project-row-flags">
+            <FileFlag present={item.hasDesign} label="Design model" />
+            <FileFlag present={item.hasScan} label="As-built scan" />
+          </span>
+        </span>
+        <span className="project-row-result">
+          {analysisBadge(item)}
+          {latestResult && (
+            <small>
+              {plural(latestResult.deviatingRegions, 'deviating region')} · {latestResult.withinTolerancePercent.toFixed(1)}% within tolerance
+            </small>
+          )}
+        </span>
+        <ArrowRight size={15} className="project-row-arrow" />
+      </Link>
+    </li>
+  )
+}
+
+function LatestAnalysis({ latest, projectName }: { latest: LatestAttempt; projectName: string }) {
+  const result = latest.result
+  const resultsLink = latest.kind === 'analysis'
+    ? `/projects/${latest.projectId}`
+    : `/projects/${latest.projectId}/point-cloud/deviation`
+  return (
+    <div className="latest-analysis">
+      <div className="latest-head">
+        <div>
+          <Link to={`/projects/${latest.projectId}`} className="latest-project">{projectName}</Link>
+          <small>
+            {latest.kind === 'analysis' ? 'Full pipeline analysis' : 'Deviation stage run'} · {formatDateTime(latest.at)}
+          </small>
+        </div>
+        {latest.status === 'completed'
+          ? <StatusBadge status="Completed" />
+          : latest.status === 'running'
+            ? <StatusBadge status="Processing" label="Running" />
+            : <StatusBadge status="Failed" />}
+      </div>
+
+      {result && (
+        <>
+          <dl className="latest-figures">
+            <div><dt>Deviating regions</dt><dd>{result.deviatingRegions}</dd></div>
+            <div><dt>Within tolerance</dt><dd>{result.withinTolerancePercent.toFixed(1)}%</dd></div>
+            <div><dt>Tolerance</dt><dd>{(result.toleranceM * 1000).toFixed(0)} mm</dd></div>
+          </dl>
+          <p className="latest-note">
+            Also found: {plural(result.objectRegions, 'object')} not in the design and{' '}
+            {plural(result.notObservedRegions, 'design surface')} the scan did not observe. Neither is counted as a deviation.
+          </p>
+          {result.registrationImproved === false && (
+            <div className="pipeline-alert">
+              <TriangleAlert size={15} /> Registration fitted worse than no alignment on this run, so these
+              distances may describe a misalignment rather than the build.
+            </div>
+          )}
+        </>
+      )}
+      {latest.status === 'failed' && (
+        <div className="pipeline-alert">
+          <CircleAlert size={15} /> Stopped during {latest.failedStage ?? 'processing'}
+          {latest.error ? `: ${latest.error}` : '.'} Nothing was measured by this run.
+        </div>
+      )}
+      {latest.status === 'running' && <p className="latest-note">This run has not finished, so it has no figures yet.</p>}
+
+      <Link to={resultsLink} className="button button-outline latest-open">
+        Open detailed results <ArrowRight size={14} />
+      </Link>
+    </div>
+  )
+}
+
+function EmptyState({ icon: Icon, title, children }: { icon: typeof Box; title: string; children: React.ReactNode }) {
+  return (
+    <div className="dashboard-empty">
+      <span className="dashboard-empty-icon"><Icon size={20} /></span>
+      <strong>{title}</strong>
+      {children}
+    </div>
+  )
 }
 
 export default function DashboardRoute() {
   const { session } = useAuth()
-  const [metrics, setMetrics] = useState(emptyMetrics)
-  const [metricsStatus, setMetricsStatus] = useState<'loading' | 'ready' | 'unavailable'>(
-    session?.user.id.startsWith('firebase:') ? 'loading' : 'ready',
-  )
+  const { status, error, summary, current, dataset, reload } = useDashboard(session?.user.id)
 
-  useEffect(() => {
-    let active = true
-    if (!session?.user.id.startsWith('firebase:')) {
-      return () => { active = false }
-    }
-
-    import('../features/projects/firebase-projects').then(({ getFirebaseDashboardMetrics }) =>
-      getFirebaseDashboardMetrics(session.user.id),
-    )
-      .then((nextMetrics) => {
-        if (active) {
-          setMetrics(nextMetrics)
-          setMetricsStatus('ready')
-        }
-      })
-      .catch(() => {
-        if (active) setMetricsStatus('unavailable')
-      })
-    return () => { active = false }
-  }, [session?.user.id])
-
-  const workflowProjectId = (() => {
-    try {
-      return getProjects()[0]?.id
-    } catch {
-      return undefined
-    }
-  })()
-  const displayValue = (value: string) => metricsStatus === 'loading' ? '—' : metricsStatus === 'unavailable' ? '—' : value
-  const dashboardStats = [
-    { label: 'Total projects', value: displayValue(String(metrics.totalProjects)), delta: 'Saved in your Firebase account', icon: 'projects' as const, tone: 'ink' as const },
-    { label: 'Scans analyzed', value: displayValue(String(metrics.scansAnalyzed)), delta: 'Completed real analyses', icon: 'scan' as const, tone: 'card' as const },
-    { label: 'Deviations flagged', value: displayValue(String(metrics.deviationsFlagged)), delta: 'From completed real analyses', icon: 'deviation' as const, tone: 'signal' as const },
-    { label: 'Avg. conformance', value: displayValue(metrics.averageConformance === null ? '—' : `${metrics.averageConformance.toFixed(1)}%`), delta: 'From completed real analyses', icon: 'conformance' as const, tone: 'card' as const },
+  const metrics = status === 'ready' ? summary?.metrics ?? null : null
+  const value = (figure: number | null | undefined, format: (n: number) => string = String) =>
+    figure === null || figure === undefined ? '—' : format(figure)
+  const analysed = metrics?.scansAnalyzed ?? 0
+  const stats = [
+    {
+      label: 'Total projects', value: value(metrics?.totalProjects), icon: Box, tone: 'ink' as const,
+      delta: 'Saved in your account',
+    },
+    {
+      label: 'Scans analyzed', value: value(metrics?.scansAnalyzed), icon: ScanLine, tone: 'card' as const,
+      delta: metrics ? `${plural(metrics.completedRuns, 'completed run')} in total` : 'Completed deviation analyses',
+    },
+    {
+      label: 'Deviations detected', value: value(metrics?.deviationsDetected), icon: CircleAlert, tone: 'signal' as const,
+      delta: metrics && analysed === 0 ? 'No completed analysis yet' : 'Deviating regions, latest run per project',
+    },
+    {
+      label: 'Avg. conformance', value: value(metrics?.averageConformance, (n) => `${n.toFixed(1)}%`), icon: TrendingUp, tone: 'card' as const,
+      delta: metrics && analysed === 0 ? 'No completed analysis yet' : 'Scan points within tolerance',
+    },
   ]
+
+  const projects = summary?.projects ?? []
+  const latest = summary?.latest ?? null
+  const latestName = latest ? projects.find((item) => item.project.id === latest.projectId)?.project.name ?? latest.projectId : ''
 
   return (
     <div className="dashboard-page">
       <section className="welcome-hero">
         <figure className="hero-photo">
-          <img src={heroScan} alt="A laser scanner on a tripod capturing a point cloud of a multi-storey building interior" />
+          <img src={heroScan} alt="" />
         </figure>
         <div className="hero-copy">
-          <span className="hero-kicker"><span className="live-dot" /> CONSTRUCTION · DIGITAL TWIN · AI ANALYSIS</span>
+          <span className="hero-kicker"><span className="live-dot" /> BIM · LIDAR · DEVIATION DETECTION</span>
           <h2>SiteTwin <em>AI</em></h2>
           <p className="hero-tagline">From Design to Reality — <em>See the Difference.</em></p>
-          <p>Compare your BIM model with real-world LiDAR scans, detect deviations, and explore the full analysis workflow.</p>
+          <p>
+            Compare a design model with an as-built LiDAR scan: clean both point clouds, align the scan
+            onto the design, measure where the build differs, and group the differences into regions.
+          </p>
           <div className="hero-actions">
-            <Link to={workflowProjectId ? `/projects/${workflowProjectId}/point-cloud` : '/new-project'} className="button button-dark button-hero">
-              <i><Play size={14} fill="currentColor" /></i> Explore the Workflow <ArrowRight size={15} />
+            {current && (
+              <Link to={`/projects/${current.project.id}/point-cloud`} className="button button-dark button-hero">
+                <i><Play size={14} fill="currentColor" /></i>
+                <span className="hero-continue">Continue working<small>{current.project.name}</small></span>
+                <ArrowRight size={15} />
+              </Link>
+            )}
+            <Link to="/new-project" className={`button ${current ? 'button-outline' : 'button-dark button-hero'}`}>
+              {current ? <FolderPlus size={15} /> : <i><FolderPlus size={14} /></i>} Create New Project
+              {!current && <ArrowRight size={15} />}
             </Link>
-            <Link to="/reports" className="button button-quiet">View project history <ArrowUpRight size={15} /></Link>
           </div>
         </div>
       </section>
 
-      <WorkflowStrip projectId={workflowProjectId} />
+      <section className="stats-grid" aria-label="Engineering metrics" aria-busy={status === 'loading'}>
+        {stats.map((stat) => <AppStatCard key={stat.label} {...stat} />)}
+      </section>
 
-      <div className="demo-notice">
-        <span>{metricsStatus === 'unavailable' ? 'FIREBASE UNAVAILABLE' : 'FIREBASE METRICS'}</span>
-        The totals above come from the analysis runs saved in your Firebase account. The sample
-        project rows and activity below them are illustrative placeholders, not measured scan data;
-        open a project to see what its own run measured.
-      </div>
+      {status === 'error' && (
+        <div className="pipeline-alert dashboard-alert" role="alert">
+          <CircleAlert size={15} />
+          <span>Your projects could not be loaded from Firebase{error ? `: ${error}` : '.'} No figures are shown until they can be read.</span>
+          <button className="button button-outline" onClick={reload}><RotateCcw size={13} /> Retry</button>
+        </div>
+      )}
+      {status === 'signed-out' && (
+        <div className="pipeline-alert dashboard-alert" role="alert">
+          <CircleAlert size={15} /> Sign in with your SiteTwin account to load your projects and analyses.
+        </div>
+      )}
 
-      <section className="viz-panel" aria-labelledby="viz-heading">
-        <div className="viz-head">
+      <section className="panel workflow-panel" aria-labelledby="workflow-heading">
+        <div className="panel-heading">
           <div>
-            <h2 id="viz-heading">3D visualization</h2>
-            <p>How a captured scan reads against the design: floors, stairs and facade rebuilt from measured points.</p>
+            <SectionLabel number="01">ENGINEERING WORKFLOW</SectionLabel>
+            <h2 id="workflow-heading">
+              {current ? <>Pipeline for <span className="workflow-project">{current.project.name}</span></> : 'Design-to-as-built pipeline'}
+            </h2>
+            <p className="panel-sub">
+              {current
+                ? dataset === null
+                  ? 'Stage status could not be read from the processing API; every stage is still linked.'
+                  : 'Your most recently active project. Each stage opens its page in the project workspace.'
+                : 'Create a project and upload its design model and as-built scan to unlock every stage.'}
+            </p>
           </div>
-          <ul className="viz-legend">
-            <li><i className="legend-design" />Design model</li>
-            <li><i className="legend-cloud" />Point cloud</li>
-            <li><i className="legend-deviation" />Deviations</li>
-          </ul>
+          {current && (
+            <Link to={`/projects/${current.project.id}/point-cloud/viewer`} className="button button-outline">
+              <Boxes size={15} /> Open 3D viewer
+            </Link>
+          )}
         </div>
-        <figure className="viz-figure">
-          <img src={sectionScan} alt="Point-cloud section through a multi-storey building, showing floor slabs, staircases and window openings" loading="lazy" decoding="async" />
-          <figcaption>Reference capture <i>·</i> illustrative, not measured from your project</figcaption>
-        </figure>
-        <div className="viz-foot">
-          <span>Your own design and as-built clouds open in the project viewer.</span>
-          <Link className="subtle-link" to={workflowProjectId ? `/projects/${workflowProjectId}/point-cloud/viewer` : '/new-project'}>
-            Open the 3D viewer <ArrowRight size={14} />
-          </Link>
-        </div>
-      </section>
-
-      <section className="stats-grid" aria-label="Project statistics">
-        {dashboardStats.map((stat) => <AppStatCard key={stat.label} {...stat} icon={statIcons[stat.icon]} image={stat.label === 'Total projects' ? cloudImage : undefined} />)}
+        <WorkflowStrip projectId={current?.project.id} dataset={dataset} hasResult={Boolean(current?.latestResult)} />
       </section>
 
       <section className="dashboard-grid">
         <div className="panel recent-panel">
           <div className="panel-heading">
-            <div><SectionLabel number="01">PROJECT OVERVIEW</SectionLabel><h2>Recent projects</h2></div>
-            <Link to="/reports" className="subtle-link">All projects <ArrowRight size={14} /></Link>
+            <div>
+              <SectionLabel number="02">YOUR PROJECTS</SectionLabel>
+              <h2>Recent projects {status === 'ready' && projects.length > 0 && <span className="count-chip">{projects.length}</span>}</h2>
+            </div>
+            {projects.length > 0 && <Link to="/reports" className="subtle-link">All saved runs <ArrowRight size={14} /></Link>}
           </div>
-          <div className="severity-legend"><span>SEVERITY</span><i className="severity-dot minor" /> Minor ≥15 <i className="severity-dot major" /> Major ≥25 <i className="severity-dot critical" /> Critical ≥40 mm</div>
-          <div className="project-table-wrap">
-            <table className="project-table">
-              <thead><tr><th>PROJECT</th><th>LOCATION</th><th>STATUS</th><th>DEVIATIONS</th><th>UPDATED</th><th /></tr></thead>
-              <tbody>
-                {featuredProjects.map((project) => (
-                  <tr key={project.id}>
-                    <td><Link to={`/projects/${project.id}`} className="project-cell"><span className="project-glyph"><Box size={15} /></span><span><strong>{project.name}</strong><small>{project.code} <i>·</i> {project.level}</small></span></Link></td>
-                    <td className="muted-cell">{project.location}</td>
-                    <td><StatusBadge status={project.status} /></td>
-                    <td>{project.status === 'Completed' ? <span className="deviation-cell"><i className="severity-dot major" />{project.deviations} <small> · max {formatDeviation(project.maxDeviationMm)}</small></span> : <span className="muted-cell">—</span>}</td>
-                    <td className="muted-cell">{project.updatedAt}</td>
-                    <td><Link className="row-arrow" to={`/projects/${project.id}`} aria-label={`Open ${project.name}`}><ChevronRight size={16} /></Link></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Link to="/reports" className="mobile-all-projects">View all projects <ArrowRight size={14} /></Link>
+          {status === 'loading' && <p className="dashboard-loading">Loading your projects…</p>}
+          {status === 'ready' && projects.length === 0 && (
+            <EmptyState icon={FolderPlus} title="No projects yet">
+              <p>Your projects will appear here once you create your first project and upload your design and as-built scan.</p>
+              <Link to="/new-project" className="button button-dark"><FolderPlus size={15} /> Create New Project</Link>
+            </EmptyState>
+          )}
+          {status === 'ready' && projects.length > 0 && (
+            <ul className="project-list">
+              {projects.slice(0, RECENT_LIMIT).map((item) => <ProjectRow key={item.project.id} item={item} />)}
+            </ul>
+          )}
+          {(status === 'error' || status === 'signed-out') && <p className="dashboard-loading">Projects are unavailable.</p>}
         </div>
 
-        <aside className="panel activity-panel">
+        <aside className="panel latest-panel" aria-labelledby="latest-heading">
           <div className="panel-heading">
-            <div><SectionLabel number="02">WHAT'S HAPPENING</SectionLabel><h2>Recent activity</h2></div>
-            <Activity size={17} className="panel-heading-icon" />
+            <div><SectionLabel number="03">MEASURED RESULTS</SectionLabel><h2 id="latest-heading">Latest analysis</h2></div>
           </div>
-          <div className="activity-list">
-            {activityFeed.map((activity) => (
-              <div className="activity-item" key={activity.id}>
-                <span className={`activity-icon activity-${activity.tone}`}>{activity.tone === 'green' ? <Check size={14} /> : activity.tone === 'red' ? <CircleAlert size={14} /> : <Ruler size={14} />}</span>
-                <div><p><strong>{activity.actor}</strong> {activity.action} <b>{activity.subject}</b></p><time>{activity.time}</time></div>
-              </div>
-            ))}
-          </div>
-          <button className="activity-link">View activity log <ArrowRight size={14} /></button>
+          {status === 'loading' && <p className="dashboard-loading">Loading…</p>}
+          {status === 'ready' && latest && <LatestAnalysis latest={latest} projectName={latestName} />}
+          {status === 'ready' && !latest && (
+            <EmptyState icon={ScanLine} title="No analysis yet">
+              <p>
+                {current
+                  ? 'Run the analysis from a project’s page once its design model and as-built scan are stored. Its results will appear here.'
+                  : 'Once a project has been analysed, its deviation count and conformance appear here.'}
+              </p>
+              {current && (
+                <Link to={`/projects/${current.project.id}`} className="button button-outline">
+                  Open {current.project.name} <ArrowUpRight size={14} />
+                </Link>
+              )}
+            </EmptyState>
+          )}
+          {(status === 'error' || status === 'signed-out') && <p className="dashboard-loading">No analysis can be shown.</p>}
         </aside>
-      </section>
-
-      <section className="dashboard-bottom">
-        <div className="quote-card"><span className="quote-mark">“</span><p>Confidence is built one verified measurement at a time.</p><span>FIELD NOTES <i>·</i> SITE TWIN AI</span></div>
-        <Link to="/new-project" className="new-project-card"><span className="new-project-icon"><ScanLine size={20} /></span><span><strong>Have a new scan?</strong><small>Start a project and compare it to the design.</small></span><ArrowUpRight size={17} /></Link>
-        <div className="dashboard-progress">
-          <span className="progress-ring">
-            {metrics.averageConformance === null ? '—' : `${metrics.averageConformance.toFixed(0)}%`}
-          </span>
-          <div>
-            <strong>Points within tolerance</strong>
-            <small>
-              {metrics.averageConformance === null
-                ? 'No completed analysis is saved in your account yet'
-                : `Averaged across ${metrics.scansAnalyzed} completed ${metrics.scansAnalyzed === 1 ? 'analysis' : 'analyses'}`}
-            </small>
-            <span className="progress-line"><i style={{ width: `${metrics.averageConformance ?? 0}%` }} /></span>
-            <small className="progress-foot">
-              <TrendingUp size={12} /> Measured by the deviation stage, not an estimate
-            </small>
-          </div>
-        </div>
       </section>
     </div>
   )

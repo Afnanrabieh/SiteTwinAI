@@ -302,9 +302,84 @@ export interface DeviationResult {
   clustersFile: string
   /** Null when the interactive heatmap could not be written; the numbers still stand. */
   heatmapFile: string | null
+  /** The heatmap's points with colours and signed deviations; null when not written. */
+  heatmapCloudFile?: string | null
+  /** A static image of the same heatmap; null when not written. */
+  heatmapImageFile?: string | null
+  /** The colour scale the module drew the heatmap with. */
+  heatmap?: HeatmapLegend | null
+  /** Names the run's archive folder and its Firestore document. Absent on older runs. */
+  runId?: string | null
   timingsSeconds: Record<string, number>
   totalSeconds: number
   firebase: FirebaseSyncStatus | null
+}
+
+// --- The deviation heatmap and archived runs -------------------------------------------
+// A heatmap is the Student 3 module's own output: its colour scale (Plotly "Turbo" on
+// |deviation| from 0 to vmaxM) and a PLY of the points it drew, each with its colour and
+// signed deviation. A completed run keeps its files under its own id, so a run's heatmap
+// and reports stay available after later runs replace the workspace's output.
+
+export interface HeatmapStop {
+  position: number
+  color: string
+}
+
+export interface HeatmapLegend {
+  colorscale: string
+  vmaxM: number
+  valueKind: 'absolute'
+  stops: HeatmapStop[]
+  cloudPoints: number | null
+}
+
+export type ArchivedFileRole = 'heatmapCloud' | 'heatmapImage' | 'heatmap' | 'clusters' | 'report'
+
+export interface ReportEntry {
+  reportId: string
+  runId: string
+  datasetId: string
+  generatedAt: string | null
+  sizeBytes: number
+  filename: string
+}
+
+export interface ArchivedRun {
+  runId: string
+  datasetId: string
+  projectId: string | null
+  kind: 'analysis' | 'deviation'
+  completedAt: string
+  /** True for a run recorded before archiving and adopted from the files still on disk. */
+  adopted: boolean
+  files: Partial<Record<ArchivedFileRole, string | null>>
+  summary: DeviationSummary | null
+  parameters: DeviationParameters | null
+  regions: DeviationRegion[]
+  heatmap: HeatmapLegend | null
+  registration: Pick<RegistrationResult, 'method' | 'before' | 'after' | 'verdict'> | null
+  reports: ReportEntry[]
+  /** Why the heatmap could not be reproduced for an adopted run, if it could not. */
+  reproduction: string | null
+}
+
+export interface ArchivedRunListing {
+  runId: string
+  kind: 'analysis' | 'deviation' | null
+  projectId: string | null
+  completedAt: string | null
+  files: Partial<Record<ArchivedFileRole, string | null>>
+  reports: ReportEntry[]
+}
+
+export interface ReportProject {
+  id?: string
+  name?: string
+  code?: string
+  client?: string
+  location?: string
+  level?: string
 }
 
 export interface DeviationOptions {

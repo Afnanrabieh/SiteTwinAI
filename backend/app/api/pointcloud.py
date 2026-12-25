@@ -20,13 +20,16 @@ its ``firebase`` status why nothing was stored.
 
 from __future__ import annotations
 
+import json
 import os
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, File, Header, HTTPException, Path as PathParam, Query, UploadFile
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 from app.api.auth import session_user_id
 from app.schemas.models import (
@@ -43,7 +46,8 @@ from app.schemas.models import (
 )
 from app.services import analysis_runs
 from app.services import dataset_storage as storage
-from app.services import deviation_detection, firebase_sync, preprocessing, registration
+from app.services import deviation_detection, firebase_sync, preprocessing, registration, run_archive
+from app.services.reporting import generate_report
 
 router = APIRouter(prefix="/pointcloud", tags=["point cloud"])
 
@@ -172,6 +176,7 @@ def _publish(
     artifacts: dict[str, Path],
     *,
     publish: bool = True,
+    document_id: str | None = None,
 ) -> dict:
     """Attach the outcome of publishing this run to Firebase. Never fails the run.
 
@@ -189,6 +194,7 @@ def _publish(
         stage=stage,
         record=summary,
         artifacts=artifacts,
+        document_id=document_id,
     )
     return summary
 
@@ -588,24 +594,66 @@ def _deviation(
         raise HTTPException(status_code=500, detail=f"Deviation detection failed: {exc}") from exc
 
     summary = deviation_detection.summarize(report, dataset_id, storage.now())
-    artifacts = {
-        name: path
-        for name, path in {
-            "report": storage.output_file(dataset_id, summary["reportFile"]),
-            "clusters": storage.output_file(dataset_id, summary["clustersFile"]),
-            "heatmap": (
-                storage.output_file(dataset_id, summary["heatmapFile"])
-                if summary["heatmapFile"]
-                else None
-            ),
-        }.items()
-        if path is not None
-    }
+    summary["runId"] = analysis_runs.new_run_id()
+    artifacts = {name: path for name, path in _deviation_files(dataset_id, summary).items() if path is not None}
     summary = _publish(
-        "deviation", authorization, options.projectId, dataset_id, summary, artifacts, publish=publish
+        "deviation", authorization, options.projectId, dataset_id, summary, artifacts,
+        publish=publish, document_id=summary["runId"],
     )
     storage.record_deviation(dataset_id, summary)
+    if publish:
+        # A stage run on its own is a run of its own; inside an analysis, the analysis
+        # archives itself once, under its own id, when it completes.
+        run_archive.archive(
+            dataset_id,
+            summary["runId"],
+            _snapshot("deviation", dataset_id, options.projectId or dataset_id, summary["completedAt"], summary),
+            _deviation_files(dataset_id, summary),
+        )
     return DeviationResult(**summary)
+
+
+_DEVIATION_FILE_KEYS = (
+    ("report", "reportFile"),
+    ("clusters", "clustersFile"),
+    ("heatmap", "heatmapFile"),
+    ("heatmapCloud", "heatmapCloudFile"),
+    ("heatmapImage", "heatmapImageFile"),
+)
+
+
+def _deviation_files(dataset_id: str, deviation: dict) -> dict[str, Path | None]:
+    """The files one deviation record names, as they are on disk now."""
+    return {
+        role: storage.output_file(dataset_id, deviation[key]) if deviation.get(key) else None
+        for role, key in _DEVIATION_FILE_KEYS
+    }
+
+
+def _snapshot(
+    kind: str,
+    dataset_id: str,
+    project_id: str,
+    completed_at: str,
+    deviation: dict,
+    *,
+    registration: dict | None = None,
+    preprocessing_record: dict | None = None,
+    extra: dict | None = None,
+) -> dict:
+    """What a run was measured on, kept with its files: the deviation record and the
+    registration and preprocessing records that produced the clouds it compared."""
+    meta = storage.read_metadata(dataset_id)
+    return {
+        "kind": kind,
+        "projectId": project_id,
+        "completedAt": completed_at,
+        "deviation": deviation,
+        "registration": registration if registration is not None else meta.get("registration"),
+        "preprocessing": preprocessing_record if preprocessing_record is not None else meta.get("preprocessing"),
+        "inputs": meta.get("inputs", {}),
+        **(extra or {}),
+    }
 
 
 def _deviation_artifact(dataset_id: str, key: str, missing: str) -> Path:
@@ -805,4 +853,235 @@ def run_analysis(
         artifacts=artifact_paths,
     )
     storage.record_analysis(dataset_id, completed)
+    run_archive.archive(
+        dataset_id,
+        run_id,
+        _snapshot(
+            "analysis", dataset_id, project_id, completed["completedAt"], completed["deviation"],
+            registration=completed["registration"], preprocessing_record=completed["preprocessing"],
+            extra={
+                "startedAt": completed["startedAt"],
+                "totalSeconds": completed["totalSeconds"],
+                "stages": completed["stages"],
+                "metrics": completed["metrics"],
+            },
+        ),
+        _deviation_files(dataset_id, completed["deviation"]),
+    )
     return AnalysisRun(**completed)
+
+
+# --- Archived runs and their reports -------------------------------------------------
+#
+# A completed run's files are kept under its own id (see ``app.services.run_archive``),
+# so the History page and a report can show that run's heatmap and figures even after
+# later runs have replaced the workspace's output files.
+
+
+class ReportProject(BaseModel):
+    """The project details printed on a report. Metadata only: no measurement is read from here."""
+
+    id: str | None = Field(default=None, max_length=128)
+    name: str | None = Field(default=None, max_length=200)
+    code: str | None = Field(default=None, max_length=64)
+    client: str | None = Field(default=None, max_length=200)
+    location: str | None = Field(default=None, max_length=200)
+    level: str | None = Field(default=None, max_length=200)
+
+
+class ReportRequest(BaseModel):
+    project: ReportProject = Field(default_factory=ReportProject)
+
+
+def _checked_run(run_id: str) -> str:
+    try:
+        return run_archive.safe_run_id(run_id)
+    except run_archive.ArchiveError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+def _adopt(dataset_id: str, run_id: str, completed_at: str | None, project_id: str | None) -> dict:
+    """Archive a run recorded before runs were archived, if its files are still the current ones.
+
+    The run is matched by id (a whole-pipeline analysis) or by its completion time (a
+    deviation stage run, whose Firestore id was generated by Firestore), and the dataset's
+    current deviation record must be that run's. The heatmap cloud and image did not exist
+    then, so the module is run again on the same files with the run's recorded parameters,
+    and they are written only when its summary reproduces the recorded one exactly.
+    """
+    meta = storage.read_metadata(dataset_id)
+    deviation = meta.get("deviation")
+    analysis = meta.get("analysis")
+    reason = (
+        "This run's files are no longer on the server: a later run on this dataset replaced "
+        "them, so its heatmap and report cannot be produced. Its measurements are still in Firestore."
+    )
+    if not deviation:
+        raise HTTPException(status_code=404, detail=reason)
+
+    snapshot: dict
+    if (
+        analysis
+        and analysis.get("runId") == run_id
+        and analysis.get("status") == "completed"
+        and (analysis.get("deviation") or {}).get("completedAt") == deviation.get("completedAt")
+    ):
+        snapshot = _snapshot(
+            "analysis", dataset_id, analysis.get("projectId") or project_id or dataset_id,
+            analysis["completedAt"], deviation,
+            registration=analysis.get("registration"), preprocessing_record=analysis.get("preprocessing"),
+            extra={"startedAt": analysis.get("startedAt"), "totalSeconds": analysis.get("totalSeconds"),
+                   "stages": analysis.get("stages"), "metrics": analysis.get("metrics")},
+        )
+    elif completed_at and deviation.get("completedAt") == completed_at and deviation.get("runId") in (None, run_id):
+        snapshot = _snapshot("deviation", dataset_id, project_id or dataset_id, completed_at, deviation)
+    else:
+        raise HTTPException(status_code=404, detail=reason)
+
+    registration_record = snapshot.get("registration") or {}
+    if registration_record.get("alignedFile") != deviation.get("alignedFile"):
+        raise HTTPException(status_code=404, detail=reason)
+    files = _deviation_files(dataset_id, deviation)
+    design = storage.output_file(dataset_id, deviation["designFile"])
+    aligned = storage.output_file(dataset_id, deviation["alignedFile"])
+    if files["report"] is None or design is None or aligned is None:
+        raise HTTPException(status_code=404, detail=reason)
+
+    snapshot["adopted"] = True
+    if not deviation.get("heatmap"):
+        # Runs of that age were drawn with the request default, 0.30 m, which is also the
+        # scale the reproduced heatmap uses.
+        snapshot["deviation"] = {**deviation, "heatmap": deviation_detection.legend_for(0.30)}
+    record = run_archive.archive(dataset_id, run_id, snapshot, files)
+    if not record["files"].get("heatmapCloud") or not record["files"].get("heatmapImage"):
+        scratch = run_archive.run_dir(dataset_id, run_id) / "reproduced"
+        try:
+            written = deviation_detection.reproduce(design, aligned, deviation, scratch)
+        except deviation_detection.ReproductionMismatch as exc:
+            record["reproduction"] = str(exc)
+        except Exception as exc:  # noqa: BLE001 - the archived measurements stand without a picture
+            record["reproduction"] = f"The heatmap could not be reproduced: {exc}"
+        else:
+            record = run_archive.add_files(dataset_id, run_id, written)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+    return record
+
+
+def _run_view(dataset_id: str, record: dict) -> dict:
+    """What the client needs about an archived run: its figures and what files it kept."""
+    deviation = record.get("deviation") or {}
+    registration_record = record.get("registration") or {}
+    return {
+        "runId": record["runId"],
+        "datasetId": dataset_id,
+        "projectId": record.get("projectId"),
+        "kind": record.get("kind"),
+        "completedAt": record.get("completedAt"),
+        "adopted": bool(record.get("adopted")),
+        "files": record.get("files", {}),
+        "summary": deviation.get("summary"),
+        "parameters": deviation.get("parameters"),
+        "regions": deviation.get("regions", []),
+        "heatmap": deviation.get("heatmap") or deviation_detection.legend_for(
+            float((deviation.get("heatmap") or {}).get("vmaxM") or 0.30)
+        ),
+        "registration": {
+            "method": registration_record.get("method"),
+            "before": registration_record.get("before"),
+            "after": registration_record.get("after"),
+            "verdict": registration_record.get("verdict"),
+        } if registration_record else None,
+        "reports": run_archive.list_reports(dataset_id, record["runId"]),
+        "reproduction": record.get("reproduction"),
+    }
+
+
+@router.get("/{dataset_id}/runs")
+def list_archived_runs(dataset_id: str = DatasetId) -> list[dict]:
+    """Every archived run of this dataset with its saved reports, newest first."""
+    return run_archive.list_runs(_checked_id(dataset_id))
+
+
+@router.get("/{dataset_id}/runs/{run_id}")
+def get_archived_run(
+    run_id: str,
+    dataset_id: str = DatasetId,
+    completedAt: str | None = Query(default=None, max_length=64),
+    projectId: str | None = Query(default=None, max_length=128),
+) -> dict:
+    """One archived run. A run recorded before archiving is adopted when it is still current."""
+    dataset_id = _checked_id(dataset_id)
+    run_id = _checked_run(run_id)
+    record = run_archive.read(dataset_id, run_id)
+    if record is None:
+        record = _adopt(dataset_id, run_id, completedAt, projectId)
+    return _run_view(dataset_id, record)
+
+
+_FILE_TYPES = {
+    "heatmapCloud": "application/octet-stream",
+    "heatmapImage": "image/png",
+    "heatmap": "text/html",
+    "clusters": "text/csv",
+    "report": "application/json",
+}
+
+
+@router.get("/{dataset_id}/runs/{run_id}/files/{role}")
+def get_archived_file(
+    run_id: str,
+    role: Literal["heatmapCloud", "heatmapImage", "heatmap", "clusters", "report"],
+    dataset_id: str = DatasetId,
+) -> FileResponse:
+    dataset_id = _checked_id(dataset_id)
+    run_id = _checked_run(run_id)
+    path = run_archive.file(dataset_id, run_id, role)
+    if path is None:
+        raise HTTPException(status_code=404, detail="This run did not keep that file.")
+    return FileResponse(path, media_type=_FILE_TYPES[role], filename=path.name, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/{dataset_id}/runs/{run_id}/reports", status_code=201)
+def create_report(run_id: str, payload: ReportRequest | None = None, dataset_id: str = DatasetId) -> dict:
+    """Generate a new PDF report from one archived run. Earlier reports are kept."""
+    dataset_id = _checked_id(dataset_id)
+    run_id = _checked_run(run_id)
+    record = run_archive.read(dataset_id, run_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Open this run first; it has not been archived.")
+    report_id, target = run_archive.new_report_path(dataset_id, run_id)
+    generated_at = storage.now()
+    project = (payload or ReportRequest()).project.model_dump()
+    try:
+        generate_report(
+            record,
+            project,
+            heatmap_image=run_archive.file(dataset_id, run_id, "heatmapImage"),
+            target=target,
+            generated_at=generated_at,
+            report_id=report_id,
+        )
+    except Exception as exc:  # noqa: BLE001
+        target.unlink(missing_ok=True)
+        raise HTTPException(status_code=500, detail=f"The report could not be generated: {exc}") from exc
+    target.with_suffix(".json").write_text(
+        json.dumps({"generatedAt": generated_at, "project": project}, indent=2), encoding="utf-8"
+    )
+    return next(item for item in run_archive.list_reports(dataset_id, run_id) if item["reportId"] == report_id)
+
+
+@router.get("/{dataset_id}/runs/{run_id}/reports/{report_id}")
+def get_report(run_id: str, report_id: str, dataset_id: str = DatasetId) -> FileResponse:
+    dataset_id = _checked_id(dataset_id)
+    run_id = _checked_run(run_id)
+    try:
+        path = run_archive.report_file(dataset_id, run_id, report_id)
+    except run_archive.ArchiveError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if path is None:
+        raise HTTPException(status_code=404, detail="No such report.")
+    return FileResponse(
+        path, media_type="application/pdf", filename=path.name,
+        content_disposition_type="inline", headers={"Cache-Control": "no-store"},
+    )
