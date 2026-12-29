@@ -237,3 +237,10 @@ def output_file(dataset_id: str, filename: str) -> Path | None:
 
 def clear(dataset_id: str) -> None:
     shutil.rmtree(dataset_dir(dataset_id), ignore_errors=True)
+
+
+def delete(dataset_id: str) -> None:
+    """Remove the dataset folder for good; unlike ``clear``, a file left behind raises."""
+    path = dataset_dir(dataset_id)
+    if path.exists():
+        shutil.rmtree(path)

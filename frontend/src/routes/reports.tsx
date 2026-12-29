@@ -9,17 +9,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ChevronDown, CircleAlert, FileText, FolderOpen, FolderPlus, RotateCcw, TriangleAlert,
+  ArrowRight, ChevronDown, CircleAlert, FileText, FolderOpen, FolderPlus, RotateCcw, Trash2, TriangleAlert,
 } from 'lucide-react'
 import SectionLabel from '../components/common/SectionLabel'
 import StatusBadge from '../components/common/StatusBadge'
 import useShell from '../components/layout/use-shell'
 import { useAuth } from '../features/auth/auth'
 import { summarizeDashboard, type MeasuredResult, type ProjectSummary } from '../features/projects/dashboard-summary'
-import { cacheProjects } from '../features/projects/projects-store'
+import { cacheProjects, removeProject } from '../features/projects/projects-store'
 import { describeError, generateAndOpenReport, reportProject } from '../features/analysis/run-reports'
 import { toDatasetId } from '../features/pointcloud/point-cloud'
-import { api, artifactUrl } from '../services/api'
+import { api, ApiError, artifactUrl } from '../services/api'
 import type { ArchivedRunListing, ReportEntry } from '../types/project'
 
 const formatDate = (iso: string) => {
@@ -133,19 +133,35 @@ function ResultLine({ item, result, listings, onGenerate, busy, error }: {
   )
 }
 
-function ProjectCard({ item, listings, onGenerate, generating, errors }: {
+function ProjectCard({ item, listings, onGenerate, onDelete, generating, errors }: {
   item: ProjectSummary
   listings: ArchivedRunListing[] | null | undefined
   onGenerate: (item: ProjectSummary, result: MeasuredResult) => void
+  /** Rejects when the project could not be deleted. */
+  onDelete: (item: ProjectSummary) => Promise<void>
   generating: string | null
   errors: Record<string, string>
 }) {
   const { project, latestResult, latestAttempt } = item
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const earlier = item.results.slice(1)
   const datasetId = datasetOf(item)
   const savedReports = (listings ?? []).reduce((sum, listing) => sum + listing.reports.length, 0)
   const latestReports = latestResult ? reportsFor(listings, latestResult.runId) : []
   const laterFailure = latestAttempt?.status === 'failed' && latestResult && latestAttempt.at > latestResult.completedAt
+
+  async function confirmDelete() {
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await onDelete(item)
+    } catch (error: unknown) {
+      setDeleteError(describeError(error, 'The project could not be deleted.'))
+      setDeleting(false)
+    }
+  }
 
   return (
     <article className="history-card">
@@ -206,7 +222,26 @@ function ProjectCard({ item, listings, onGenerate, generating, errors }: {
               <FileText size={14} /> {generating === latestResult.runId ? 'Generating…' : 'Generate report'}
             </button>
           ))}
+        {!confirming && (
+          <button className="button button-outline history-delete" aria-label={`Delete ${projectTitle(project.name)}`} onClick={() => setConfirming(true)}>
+            <Trash2 size={14} /> Delete
+          </button>
+        )}
       </div>
+
+      {confirming && (
+        <div className="history-confirm" role="group" aria-label="Confirm deletion">
+          <strong>Delete {projectTitle(project.name)}?</strong>
+          <p>Its uploaded clouds, every analysis and all saved reports are permanently deleted. This cannot be undone.</p>
+          {deleteError && <p className="history-error" role="alert">{deleteError}</p>}
+          <div>
+            <button className="button button-danger" disabled={deleting} onClick={() => void confirmDelete()}>
+              <Trash2 size={14} /> {deleting ? 'Deleting…' : 'Delete permanently'}
+            </button>
+            <button className="button button-outline" autoFocus disabled={deleting} onClick={() => { setConfirming(false); setDeleteError(null) }}>Cancel</button>
+          </div>
+        </div>
+      )}
 
       {earlier.length > 0 && (
         <details className="history-earlier">
@@ -258,6 +293,20 @@ export default function ReportsRoute() {
     }
   }
 
+  async function deleteProject(item: ProjectSummary) {
+    if (!session) throw new Error('Sign in again to delete this project.')
+    try {
+      await api.deleteProject(item.project.id, session.token)
+    } catch (error: unknown) {
+      // Already deleted, for example from another tab: the outcome is the one asked for.
+      if (!(error instanceof ApiError && error.status === 404)) throw error
+    }
+    try { removeProject(item.project.id) } catch { /* Firestore no longer has it; only this browser's copy is stale */ }
+    notify(`${projectTitle(item.project.name)} was deleted.`)
+    // Read Firestore again rather than hiding the card, so the page shows what is stored.
+    history.reload()
+  }
+
   return (
     <div className="reports-page">
       <div className="route-intro">
@@ -297,6 +346,7 @@ export default function ReportsRoute() {
                 item={item}
                 listings={history.archives[datasetOf(item)]}
                 onGenerate={(chosen, result) => void generate(chosen, result)}
+                onDelete={deleteProject}
                 generating={generating}
                 errors={errors}
               />

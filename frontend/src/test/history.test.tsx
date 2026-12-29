@@ -5,10 +5,11 @@
 // its earlier completed measurements are listed once each under it; no project's runs leak
 // into another's card; and a saved report is offered as "View report" while a run without
 // one offers "Generate report".
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { getProjects } from '../features/projects/projects-store'
 import type { FirebaseProjectRecord } from '../features/projects/firebase-projects'
 import type { SyncedAnalysisRun, SyncedRun } from '../features/projects/firebase-runs'
 import type { AnalysisMetrics, ArchivedRunListing, DeviationSummary } from '../types/project'
@@ -30,8 +31,9 @@ vi.mock('../features/auth/auth', () => ({
   }),
 }))
 
-const { getFirebaseOverview, pointCloud } = vi.hoisted(() => ({
+const { getFirebaseOverview, deleteProject, pointCloud } = vi.hoisted(() => ({
   getFirebaseOverview: vi.fn(),
+  deleteProject: vi.fn(),
   pointCloud: { runs: vi.fn() },
 }))
 
@@ -42,7 +44,7 @@ vi.mock('../features/projects/firebase-runs', async (importOriginal) => ({
 
 vi.mock('../services/api', () => ({
   ApiError: class ApiError extends Error { status = 0 },
-  api: { pointCloud },
+  api: { pointCloud, deleteProject },
   artifactUrl: {
     report: (datasetId: string, runId: string, reportId: string) => `/api/pointcloud/${datasetId}/runs/${runId}/reports/${reportId}`,
   },
@@ -113,6 +115,7 @@ describe('history page', () => {
     localStorage.clear()
     getFirebaseOverview.mockReset()
     pointCloud.runs.mockReset()
+    deleteProject.mockReset()
   })
 
   it('shows one card per project, built from its newest completed measurement', async () => {
@@ -169,6 +172,38 @@ describe('history page', () => {
 
     expect(await screen.findByText(/saved reports cannot be listed right now/)).toBeInTheDocument()
     expect(figure(card('Project 04'), 'Saved reports')).toBe('—')
+  })
+
+  it('deletes a project only after confirmation, then re-reads Firestore', async () => {
+    getFirebaseOverview.mockResolvedValueOnce({ projects: [project('p-05', '05'), project('p-04', '04')], runs: [] })
+    getFirebaseOverview.mockResolvedValue({ projects: [project('p-04', '04')], runs: [] })
+    pointCloud.runs.mockResolvedValue([])
+    deleteProject.mockResolvedValue({ projectId: 'p-05', deletedRuns: 0 })
+    renderHistory()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Project 05' }))
+    expect(deleteProject).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }))
+
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Project 05' })).not.toBeInTheDocument())
+    expect(await screen.findByRole('heading', { name: 'Project 04' })).toBeInTheDocument()
+    expect(deleteProject).toHaveBeenCalledExactlyOnceWith('p-05', 'session-token')
+    expect(getFirebaseOverview).toHaveBeenCalledTimes(2)
+    expect(getProjects().map((item) => item.id)).toEqual(['p-04'])
+  })
+
+  it('keeps the project and says why when it could not be deleted', async () => {
+    getFirebaseOverview.mockResolvedValue({ projects: [project('p-05', '05')], runs: [] })
+    pointCloud.runs.mockResolvedValue([])
+    deleteProject.mockRejectedValue(new Error('Firebase could not be reached'))
+    renderHistory()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Project 05' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }))
+
+    expect(await screen.findByText('Firebase could not be reached')).toBeInTheDocument()
+    expect(card('Project 05')).toBeInTheDocument()
+    expect(getProjects().map((item) => item.id)).toEqual(['p-05'])
   })
 
   it('shows an error, not an empty history, when Firestore cannot be read', async () => {

@@ -138,6 +138,11 @@ export const api = {
     request<Project>('/api/projects', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(project),
     }),
+  /** Permanently deletes the project: its files, reports, runs and Firestore document. */
+  deleteProject: (projectId: string, token: string) =>
+    request<{ projectId: string; deletedRuns: number }>(`/api/projects/${encodeURIComponent(projectId)}`, {
+      method: 'DELETE', headers: { Authorization: `Bearer ${token}` },
+    }),
   uploadDesign: (projectId: string, file: File) => {
     const form = new FormData(); form.append('file', file)
     return request<UploadReceipt>(`/api/projects/${projectId}/uploads/design`, { method: 'POST', body: form })
