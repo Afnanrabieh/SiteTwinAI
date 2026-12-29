@@ -6,7 +6,7 @@
 // without opening the source. Nothing here is a measurement; every figure on a page
 // comes from the backend.
 import type {
-  CloudStage, DeviationRegionSeverity, DeviationRegionType, RegistrationMethod,
+  CloudStage, DeviationRegion, DeviationRegionSeverity, DeviationRegionType, RegistrationMethod,
 } from '../../types/project'
 
 export const STAGE_LABELS: Record<CloudStage, string> = {
@@ -117,6 +117,15 @@ export const SEVERITY_RANK: Record<DeviationRegionSeverity, number> = {
   check_occlusion: 0,
 }
 
+const MAX_LABELS = 15
+const STRUCTURAL: DeviationRegionType[] = ['extra_or_displaced', 'recessed_or_missing_material']
+
+/** Which regions get a label in the 3D scene: structural deviations first, then the largest others. */
+export function labelledRegions(regions: DeviationRegion[]): DeviationRegion[] {
+  const isStructural = (region: DeviationRegion) => STRUCTURAL.includes(region.type)
+  return [...regions.filter(isStructural), ...regions.filter((region) => !isStructural(region))].slice(0, MAX_LABELS)
+}
+
 export const DEVIATION_STEPS = [
   {
     name: 'Crop to the design',
@@ -124,11 +133,11 @@ export const DEVIATION_STEPS = [
   },
   {
     name: 'Distance to the nearest design point',
-    detail: 'A KD-tree finds the closest design point to every scan point. The sign comes from the design normal facing into the room, so inward and outward deviations can be told apart.',
+    detail: 'When the design points are far apart, the flat surfaces between them are filled in first, so a scan point on a wall is not counted as a deviation. A KD-tree finds the closest design point to every scan point. The sign comes from the design normal facing into the room, so inward and outward deviations can be told apart.',
   },
   {
     name: 'Group the points outside tolerance',
-    detail: 'Points beyond the tolerance are clustered with DBSCAN into regions. A cluster whose points sit mostly beyond the object distance is reported as an object rather than a structural deviation.',
+    detail: 'Points beyond the tolerance are clustered with DBSCAN into regions, with settings scaled to the scan’s point spacing. A cluster whose points sit mostly beyond the object distance is reported as an object rather than a structural deviation.',
   },
   {
     name: 'Find what the scan never saw',

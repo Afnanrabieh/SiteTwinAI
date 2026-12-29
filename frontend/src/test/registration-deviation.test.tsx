@@ -4,10 +4,11 @@
 // nothing else: a run that made the alignment worse is called out rather than presented
 // as a success, a stage with no run shows no figures, and a region keeps the wording the
 // deviation module wrote for it.
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { labelledRegions } from '../features/pointcloud/stages'
 import type { DeviationResult, RegistrationResult } from '../types/project'
 
 afterEach(cleanup)
@@ -311,6 +312,56 @@ describe('deviation page', () => {
     renderAt('/projects/prj-001/point-cloud/deviation')
 
     expect(await screen.findByText(/that is a close match rather than a missing result/)).toBeInTheDocument()
+  })
+})
+
+describe('deviation clustering', () => {
+  beforeEach(() => { pointCloud.state.mockReset() })
+
+  const clustered: DeviationResult = {
+    ...deviation,
+    sampling: { designSpacingM: 0.047, scanSpacingM: 0.045, designFilled: true, objectsAdapted: true },
+    clustering: { structuralPoints: 12438, groupedPoints: 2262, ungroupedPoints: 10176 },
+  }
+
+  it('separates the points in regions from the scattered ones', async () => {
+    pointCloud.state.mockResolvedValue({ ...baseState, registration, deviation: clustered })
+    renderAt('/projects/prj-001/point-cloud/deviation')
+
+    expect(await screen.findByText(/2,262 of 12,438 points/)).toHaveTextContent(/other 10,176 are scattered/)
+  })
+
+  it('does not call a poor match with no regions a close one', async () => {
+    pointCloud.state.mockResolvedValue({
+      ...baseState,
+      registration,
+      deviation: { ...clustered, regions: [], summary: { ...deviation.summary, withinTolerancePercent: 51.9, deviatingRegions: 0 } },
+    })
+    renderAt('/projects/prj-001/point-cloud/deviation')
+
+    expect(await screen.findByText(/This is not a close match/)).toBeInTheDocument()
+    expect(screen.queryByText(/that is a close match/)).not.toBeInTheDocument()
+  })
+
+  it('leaves the minimum region size to the backend unless one is typed', async () => {
+    pointCloud.state.mockResolvedValue({ ...baseState, registration, deviation: clustered })
+    renderAt('/projects/prj-001/point-cloud/deviation')
+
+    const field = await screen.findByPlaceholderText('Auto')
+    expect(field).toHaveValue(null)
+    fireEvent.change(field, { target: { value: '80' } })
+    expect(field).toHaveValue(80)
+    fireEvent.change(field, { target: { value: '' } })
+    expect(field).toHaveValue(null)
+  })
+
+  it('labels structural deviations before larger regions of other kinds', () => {
+    const unseen = Array.from({ length: 20 }, (_, index) => ({
+      ...deviation.regions[1], id: 100 + index, type: 'not_observed_in_scan' as const, points: 90000 - index,
+    }))
+    const labels = labelledRegions([...unseen, deviation.regions[0]])
+    expect(labels).toHaveLength(15)
+    expect(labels[0].id).toBe(4)
   })
 })
 

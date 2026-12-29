@@ -259,6 +259,21 @@ export interface DeviationParameters {
   minRegionPoints: number
 }
 
+/** How closely spaced the compared points were, and what was adapted because of it. */
+export interface DeviationSampling {
+  designSpacingM: number
+  scanSpacingM: number
+  designFilled: boolean
+  objectsAdapted: boolean
+}
+
+/** Scan points past tolerance: those in a structural region, and those in none. */
+export interface DeviationClustering {
+  structuralPoints: number
+  groupedPoints: number
+  ungroupedPoints: number
+}
+
 export interface DeviationSummary {
   scanPointsAnalyzed: number
   designPoints: number
@@ -294,6 +309,9 @@ export interface DeviationResult {
   status: 'completed'
   completedAt: string
   parameters: DeviationParameters
+  /** Absent on runs recorded before these were measured. */
+  sampling?: DeviationSampling | null
+  clustering?: DeviationClustering | null
   summary: DeviationSummary
   regions: DeviationRegion[]
   designFile: string
@@ -387,7 +405,8 @@ export interface DeviationOptions {
   objectDistance: number
   missingDistance: number
   voxelSize: number
-  minRegionPoints: number
+  /** Null lets the backend choose from the scan's measured point spacing. */
+  minRegionPoints: number | null
   projectId?: string
 }
 

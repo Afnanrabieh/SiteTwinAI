@@ -134,6 +134,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .button-dark:hover:not(:disabled) { background: var(--green-mid); }
 .button-outline { border-color: #dcdbd1; color: #41463f; background: var(--paper); }
 .button-outline:hover:not(:disabled) { background: #fff; }
+.button-danger { color: #fff; background: var(--warn-dark); }
+.button-danger:hover:not(:disabled) { background: #944a1e; }
 .button-quiet { color: #4b4d48; background: transparent; }
 .button-quiet:hover { background: #ffffff70; }
 .subtle-link { display: inline-flex; align-items: center; gap: 7px; color: #5e615a; font-size: 10px; }
@@ -634,7 +636,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .comparison-pane > header { border-bottom: 1px solid #ffffff14; padding: 9px 12px; }
 .comparison-pane > header strong { display: block; color: #ecebe3; font: 600 11px var(--display); letter-spacing: -.02em; }
 .comparison-pane > header small { display: block; overflow: hidden; margin-top: 2px; color: #8d928a; font: 8px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
-.comparison-canvas { position: relative; height: 330px; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #353d37, #212723 70%); }
+.comparison-canvas { position: relative; height: 440px; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #353d37, #212723 70%); }
 .comparison-canvas canvas { position: absolute; inset: 0; }
 .comparison-count { position: absolute; bottom: 10px; left: 12px; color: #b7bcb3; font: 7px var(--mono); letter-spacing: .1em; }
 .comparison-unavailable { display: flex; height: 100%; align-items: center; justify-content: center; gap: 9px; margin: 0; padding: 20px 26px; color: #b2b7ae; font-size: 10px; line-height: 1.65; text-align: center; }
@@ -663,7 +665,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .parameter-row .button { margin-left: 0; width: 100%; }
   .cloud-size { margin-left: 0; }
   .comparison-grid { grid-template-columns: 1fr; }
-  .comparison-canvas { height: 250px; }
+  .comparison-canvas { height: 300px; }
   .before-after-card > footer { grid-template-columns: 1fr; }
   .cloud-comparison .viewer-toolbar { align-items: stretch; }
   .viewer-legend dd b { max-width: 130px; }
@@ -754,6 +756,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .history-note { margin: 0; color: #767c74; font-size: 12px; line-height: 1.55; }
 .history-error { display: block; margin: 4px 0 0; color: var(--warn-dark); font-size: 11.5px; line-height: 1.5; }
 .history-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.history-delete { margin-left: auto; color: var(--warn-dark); }
+.history-confirm { border: 1px solid var(--warn); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--warn-soft); font-size: 12px; line-height: 1.55; }
+.history-confirm p { margin: 4px 0 10px; }
+.history-confirm > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .history-earlier { border-top: 1px solid #e8e7e0; padding-top: 10px; }
 .history-earlier summary { display: flex; align-items: center; gap: 6px; color: #5e615a; font-size: 12px; list-style: none; }
 .history-earlier summary::-webkit-details-marker { display: none; }

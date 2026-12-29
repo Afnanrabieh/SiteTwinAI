@@ -271,6 +271,23 @@ class DeviationParameters(BaseModel):
     minRegionPoints: int
 
 
+class DeviationSampling(BaseModel):
+    """How closely spaced the compared points were, and what was adapted because of it."""
+
+    designSpacingM: float
+    scanSpacingM: float
+    designFilled: bool
+    objectsAdapted: bool
+
+
+class DeviationClustering(BaseModel):
+    """Scan points past tolerance: those in a structural region, and those in none."""
+
+    structuralPoints: int
+    groupedPoints: int
+    ungroupedPoints: int
+
+
 class DeviationSummary(BaseModel):
     scanPointsAnalyzed: int
     designPoints: int
@@ -325,6 +342,9 @@ class DeviationResult(BaseModel):
     status: Literal["completed"]
     completedAt: str
     parameters: DeviationParameters
+    # Null on runs recorded before these were measured.
+    sampling: DeviationSampling | None = None
+    clustering: DeviationClustering | None = None
     summary: DeviationSummary
     regions: list[DeviationRegion]
     designFile: str
@@ -351,9 +371,10 @@ class DeviationRequest(BaseModel):
     objectDistance: float = Field(default=0.30, gt=0, le=20)
     missingDistance: float = Field(default=0.15, gt=0, le=20)
     voxelSize: float = Field(default=0.02, gt=0, le=10)
-    eps: float = Field(default=0.10, gt=0, le=10)
-    minPoints: int = Field(default=30, ge=2, le=10000)
-    minRegionPoints: int = Field(default=150, ge=1, le=1000000)
+    # Left out, these three are chosen from the scan's measured point spacing.
+    eps: float | None = Field(default=None, gt=0, le=10)
+    minPoints: int | None = Field(default=None, ge=2, le=10000)
+    minRegionPoints: int | None = Field(default=None, ge=1, le=1000000)
     heatmapVmax: float = Field(default=0.30, gt=0, le=20)
     projectId: str | None = Field(default=None, max_length=128)
 

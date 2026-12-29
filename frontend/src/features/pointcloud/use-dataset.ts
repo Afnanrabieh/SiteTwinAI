@@ -39,7 +39,7 @@ export const DEFAULT_REGISTRATION_OPTIONS: RegistrationOptions = {
 
 /** Defaults mirror the deviation module's own command-line defaults. */
 export const DEFAULT_DEVIATION_OPTIONS: DeviationOptions = {
-  threshold: 0.05, objectDistance: 0.3, missingDistance: 0.15, voxelSize: 0.02, minRegionPoints: 150,
+  threshold: 0.05, objectDistance: 0.3, missingDistance: 0.15, voxelSize: 0.02, minRegionPoints: null,
 }
 
 /** Turn an unknown throw into something worth showing a user. */

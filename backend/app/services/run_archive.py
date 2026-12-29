@@ -13,7 +13,7 @@ never replaces an earlier one.
 
 The archive lives outside the dataset folder on purpose. "Clear dataset" removes the
 dataset folder to start the workspace over; it does not erase the history of runs that
-were already measured and published.
+were already measured and published. Deleting the whole project does: see ``delete_dataset``.
 
 The run id is also the run's Firestore document id, so a record read from Firestore
 names the folder its files are in.
@@ -64,6 +64,13 @@ def safe_run_id(run_id: str) -> str:
 
 def run_dir(dataset_id: str, run_id: str) -> Path:
     return archive_root() / storage.safe_id(dataset_id) / safe_run_id(run_id)
+
+
+def delete_dataset(dataset_id: str) -> None:
+    """Remove every archived run and report of a deleted project. Raises if a file remains."""
+    path = archive_root() / storage.safe_id(dataset_id)
+    if path.exists():
+        shutil.rmtree(path)
 
 
 def _now() -> str:

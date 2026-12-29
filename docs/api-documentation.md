@@ -77,6 +77,13 @@ exactly that. `verdict.improved` is false in that case, and no accuracy figure i
 reported anywhere, because a real scan has no known correct transformation to measure
 against.
 
+### Deviation settings
+
+`eps`, `minPoints` and `minRegionPoints` are optional. Left out, they are chosen from the
+scan's measured point spacing; given, they are used as given. `parameters` reports the values
+used, `sampling` the measured spacings and what was adapted, and `clustering` how many points
+past tolerance belong to a structural region and how many do not.
+
 ### Whole-pipeline analysis runs
 
 `POST /api/pointcloud/{dataset_id}/analysis` runs preprocessing, then registration, then
@@ -110,6 +117,13 @@ the signed-in user's Firebase project: the measurements to Firestore at
 `users/{uid}/projects/{projectId}/runs/{runId}`, and the files it produced to Cloud Storage
 when `FIREBASE_STORAGE_BUCKET` is set. Send the session token as
 `Authorization: Bearer <token>` and the project id in the request body as `projectId`.
+
+`DELETE /api/projects/{project_id}` permanently deletes one of the signed-in user's projects:
+its dataset folder, archived runs and reports, Cloud Storage files, Firestore run documents
+and finally the project document. It needs the session token, returns `404` for a project the
+user does not have and `409` while an analysis is running, and fails with an error rather than
+reporting a partial deletion as done; it can then be retried. Local files are removed only on
+the machine whose backend handles the request.
 
 A whole-pipeline run is published twice: once as `status: "running"` when it starts, so a
 page can see that an analysis is in flight, and once when it ends, under the same document

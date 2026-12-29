@@ -88,10 +88,12 @@ export default function PointCloudPreprocessingRoute() {
 
   const before = useStageClouds(datasetId, 'input', { ready, result, enabled: Boolean(result) })
   const after = useStageClouds(datasetId, afterStage, { ready, result })
-  // One frame for both panes, so a visible difference is a difference in the clouds.
+  // One frame for both panes, so a visible difference is a difference in the clouds. Only the
+  // cloud being compared sets it: before registration the design and the scan can lie far
+  // apart, and framing both would leave the one that is drawn as a speck.
   const comparisonFrame = useMemo(
-    () => sharedFrame([...before.clouds, ...after.clouds].map((item) => item.cloud)),
-    [before.clouds, after.clouds],
+    () => sharedFrame([...before.clouds, ...after.clouds].filter((item) => item.kind === compareKind).map((item) => item.cloud)),
+    [before.clouds, after.clouds, compareKind],
   )
 
   const totals = useMemo(() => {

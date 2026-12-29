@@ -412,3 +412,11 @@ def test_a_run_without_a_session_is_not_published_to_firebase(client: TestClient
 def test_unknown_registration_method_is_refused(client: TestClient) -> None:
     response = client.post("/api/pointcloud/bad-method/registration", json={"method": "magic"})
     assert response.status_code == 422
+
+
+def test_a_negligible_fitness_change_is_not_called_worse() -> None:
+    def scored(fitness: float) -> dict:
+        return {"fitness": fitness, "inlierRmse": 0.02, "correspondences": 100}
+
+    assert registration._verdict(scored(0.8018), scored(0.8017))["improved"] is True
+    assert registration._verdict(scored(0.967), scored(0.955))["improved"] is False

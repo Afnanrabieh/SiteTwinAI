@@ -25,10 +25,15 @@
 
 ## Next integration work
 
-- [ ] Upload selected design and scan files from the New Project form through the same dataset endpoints.
+- [x] Upload selected design and scan files from the New Project form through the same dataset endpoints.
+- [x] Make deviation detection work at the pipeline's own point spacing, and validate it with known changes (`validation/`).
+- [x] Compare the registration methods on identical inputs and check the real alignment against labelled doors, windows and walls.
+- [ ] Convert an uploaded IFC model in the app; today it is converted beforehand with Student 1's module.
+- [ ] Report walls that meet at a corner as separate regions, and detect two facing walls that both moved.
+- [ ] Make the gravity alignment independent of the scan's starting angle on real scans.
 - [ ] Replace browser demo projects with persisted backend project records.
-- [ ] Validate registration and deviation detection against a real LivingBIM scan pair; so far only the synthetic pair has been measured end to end.
-- [ ] Translate the deviation module's region descriptions, which it writes in Hebrew, or have it emit a structured description the UI can localise.
+- [x] Validate registration and deviation detection against a real LivingBIM scan pair.
+- [x] Translate the deviation module's region descriptions.
 - [ ] Replace the illustrative values on the `/projects/:projectId` analysis screen and its PDF export with the measured registration and deviation results.
 - [ ] Define and return validated analysis/result schemas; replace illustrative UI values only when real responses are available.
 - [ ] Add persistent project/file storage and access control.

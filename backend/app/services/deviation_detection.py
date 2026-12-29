@@ -5,7 +5,8 @@ nearest-design-point distances signed by the design normal, DBSCAN clustering of
 points outside tolerance, and the separate pass that finds design surfaces the scan
 never observed. None of that is reimplemented here. This module resolves that script,
 calls its ``analyze`` and ``write_outputs`` entry points — the same two the command line
-calls — and renames the keys of what they return to the API contract.
+calls — and renames the keys of what they return to the API contract. Before calling them
+it makes sparse clouds suit the module's tuning; ``deviation_sampling`` explains why.
 
 Every region description is the module's own wording, carried through unchanged.
 """
@@ -15,11 +16,14 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import tempfile
 import time
 from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+
+from app.services import deviation_sampling as sampling
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_MODULE_DIR = REPO_ROOT / "student3-deviation-detection"
@@ -109,6 +113,100 @@ def _rename(source: dict[str, Any], mapping: dict[str, str]) -> dict[str, Any]:
     return {mapping[key]: value for key, value in source.items() if key in mapping}
 
 
+def _compare(
+    module: ModuleType,
+    design: Path,
+    aligned: Path,
+    *,
+    fill_design: bool,
+    adapt_objects: bool,
+    eps: float | None,
+    min_points: int | None,
+    min_region_points: int | None,
+    threshold: float,
+    object_distance: float,
+    missing_distance: float,
+    voxel: float,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Call the module's comparison on clouds and settings that suit their point spacing.
+
+    Returns the module's result and what was done to get it. A setting left as ``None`` is
+    chosen from the scan's measured spacing; a setting the caller gave is used as given.
+    """
+    import numpy as np
+    import open3d as o3d
+
+    def points_of(path: Path) -> Any:
+        return np.asarray(o3d.io.read_point_cloud(str(path)).voxel_down_sample(voxel).points)
+
+    design_points, scan_points = points_of(design), points_of(aligned)
+    design_spacing = sampling.surface_spacing(design_points)
+    scan_spacing = sampling.surface_spacing(scan_points)
+    chosen = sampling.structural_settings(scan_spacing)
+    settings = {
+        "eps": float(chosen["eps"] if eps is None else eps),
+        "min_points": int(chosen["min_points"] if min_points is None else min_points),
+        "min_region_points": int(chosen["min_region_points"] if min_region_points is None else min_region_points),
+    }
+    filled = fill_design and sampling.needs_filling(design_spacing)
+
+    with tempfile.TemporaryDirectory(prefix="sitetwin-design-") as folder:
+        design_file = Path(design)
+        if filled:
+            surface = sampling.fill_surface(design_points, design_spacing)
+            design_file = Path(folder) / "design_surface.ply"
+            cloud = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(surface))
+            if not o3d.io.write_point_cloud(str(design_file), cloud):
+                raise RuntimeError("Could not write the filled design surface.")
+        result = module.analyze(
+            str(design_file), str(aligned), threshold=threshold, object_distance=object_distance,
+            missing_distance=missing_distance, voxel=voxel, **settings,
+        )
+
+    objects = sampling.object_settings(scan_spacing)
+    adapted_objects = adapt_objects and objects != sampling.REFERENCE_OBJECT
+    if adapted_objects:
+        _find_objects_again(module, result, object_distance, objects)
+    return result, {
+        "designSpacingM": design_spacing,
+        "scanSpacingM": scan_spacing,
+        "designFilled": bool(filled),
+        "objectsAdapted": bool(adapted_objects),
+        "settings": settings,
+    }
+
+
+def _find_objects_again(
+    module: ModuleType, result: dict[str, Any], object_distance: float, settings: dict[str, Any]
+) -> None:
+    """Repeat the module's object pass with settings that suit the scan's spacing.
+
+    ``analyze`` offers no parameters for that pass, and its fixed ones find nothing in a
+    sparse scan. The module's own function is called; only its arguments differ.
+    """
+    import numpy as np
+
+    design_points, scan_points = result["design_points"], result["scan_points"]
+    distance, _, _ = module.measure(design_points, np.zeros_like(design_points), scan_points)
+    objects = module.object_regions(scan_points, distance, object_distance, **settings)
+    kept = [region for region in result["regions"] if region["type"] != "object_not_in_design"]
+    result["regions"] = sorted(kept + objects, key=lambda region: -region["points"])
+    for index, region in enumerate(result["regions"], 1):
+        region["id"] = index
+    result["summary"]["object_regions"] = len(objects)
+
+
+def _clustering(result: dict[str, Any]) -> dict[str, int]:
+    """How many points past tolerance belong to a structural region, and how many do not."""
+    summary = result["summary"]
+    structural = round(summary["scan_points_analyzed"] * summary["structural_deviation_pct"] / 100)
+    grouped = sum(
+        region["points"] for region in result["regions"]
+        if region["type"] in ("extra_or_displaced", "recessed_or_missing_material")
+    )
+    return {"structuralPoints": structural, "groupedPoints": grouped, "ungroupedPoints": structural - grouped}
+
+
 def run(
     design: Path,
     aligned: Path,
@@ -118,9 +216,9 @@ def run(
     object_distance: float = 0.30,
     missing_distance: float = 0.15,
     voxel: float = 0.02,
-    eps: float = 0.10,
-    min_points: int = 30,
-    min_region_points: int = 150,
+    eps: float | None = None,
+    min_points: int | None = None,
+    min_region_points: int | None = None,
     heatmap_vmax: float = 0.30,
 ) -> dict[str, Any]:
     """Compare the aligned scan against the design and report the regions found."""
@@ -129,9 +227,12 @@ def run(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     started = time.perf_counter()
-    result = module.analyze(
-        str(design),
-        str(aligned),
+    result, sampled = _compare(
+        module,
+        Path(design),
+        Path(aligned),
+        fill_design=True,
+        adapt_objects=True,
         threshold=threshold,
         object_distance=object_distance,
         missing_distance=missing_distance,
@@ -160,10 +261,12 @@ def run(
             "objectDistanceM": float(object_distance),
             "missingDistanceM": float(missing_distance),
             "voxelSize": float(voxel),
-            "eps": float(eps),
-            "minPoints": int(min_points),
-            "minRegionPoints": int(min_region_points),
+            "eps": sampled["settings"]["eps"],
+            "minPoints": sampled["settings"]["min_points"],
+            "minRegionPoints": sampled["settings"]["min_region_points"],
         },
+        "sampling": {key: value for key, value in sampled.items() if key != "settings"},
+        "clustering": _clustering(result),
         "summary": _rename(result["summary"], SUMMARY_KEYS),
         "regions": [_rename(region, REGION_KEYS) for region in result["regions"]],
         "designFile": Path(design).name,
@@ -235,8 +338,11 @@ def reproduce(design: Path, aligned: Path, record: dict[str, Any], output_dir: P
     """
     module = _module()
     params = record["parameters"]
-    result = module.analyze(
-        str(design), str(aligned),
+    # A run recorded before the design was filled is repeated the way it was measured.
+    sampled = record.get("sampling") or {}
+    result, _ = _compare(
+        module, Path(design), Path(aligned),
+        fill_design=bool(sampled.get("designFilled")), adapt_objects=bool(sampled.get("objectsAdapted")),
         threshold=params["thresholdM"], object_distance=params["objectDistanceM"],
         missing_distance=params["missingDistanceM"], voxel=params["voxelSize"],
         eps=params["eps"], min_points=params["minPoints"], min_region_points=params["minRegionPoints"],

@@ -83,6 +83,11 @@ export function saveProject(project: Project): void {
   writeProjects(projects)
 }
 
+/** Forget a deleted project, so the header menu and project pages stop offering it. */
+export function removeProject(id: string): void {
+  writeProjects(readProjects().filter((project) => project.id !== id))
+}
+
 /**
  * Bring the local copy in step with the projects read from Firestore.
  *

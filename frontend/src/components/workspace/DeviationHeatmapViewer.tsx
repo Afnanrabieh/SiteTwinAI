@@ -11,6 +11,7 @@ import { Grid, Html, OrbitControls } from '@react-three/drei'
 import { RotateCcw, ScanLine } from 'lucide-react'
 import * as THREE from 'three'
 import { formatCount, sharedFrame, toDisplayPositions, type DecodedCloud, type DisplayFrame } from '../../features/pointcloud/point-cloud'
+import { labelledRegions } from '../../features/pointcloud/stages'
 import type { DeviationRegion, HeatmapLegend } from '../../types/project'
 
 type ColourMode = 'scale' | 'tolerance'
@@ -127,7 +128,7 @@ export default function DeviationHeatmapViewer({
   const frame = useMemo(() => sharedFrame([cloud, design].filter((item): item is DecodedCloud => Boolean(item))), [cloud, design])
   const coloured = useMemo(() => (cloud ? pointColours(cloud, mode, toleranceM) : null), [cloud, mode, toleranceM])
   const pointScale = Math.max(0.004, frame.radius / 180) * 50
-  const labelled = regions.slice(0, 15)
+  const labelled = labelledRegions(regions)
 
   return (
     <section className="viewer-card heatmap-viewer" aria-label="Deviation heatmap viewer">

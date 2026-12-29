@@ -222,5 +222,8 @@ def _write_findings(ctx: ReportContext) -> None:
         "Distances are to the nearest design point, so a deviation larger than the spacing between design surfaces can be measured against the wrong surface.",
         "These results describe geometric agreement with the design model only. They are not a structural assessment and do not certify the construction as safe or compliant.",
     ]
+    sampling = ctx.deviation.get("sampling") or {}
+    if sampling.get("designFilled"):
+        ctx.limitations.append(f"The design points were about {sampling['designSpacingM'] * 100:.1f} cm apart, so the flat surfaces between them were filled in before measuring. The scan points were about {sampling['scanSpacingM'] * 100:.1f} cm apart; deviations smaller than a few times that spacing cannot be resolved.")
     if ctx.run["adopted"]:
         ctx.limitations.append("This run was recorded before per-run archiving existed. Its heatmap was reproduced from the same files and parameters, and was accepted only because the module's summary matched the recorded summary exactly.")

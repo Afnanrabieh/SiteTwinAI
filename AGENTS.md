@@ -9,4 +9,5 @@
 - Report every run's own before-and-after figures. Registration can return an alignment that fits worse than no alignment, so `verdict.improved` is surfaced in the UI; never present a run as a success without it. Report no accuracy figure for a real run: there is no ground-truth transformation to compare against.
 - Firebase publishing is optional and must never fail a run. Keep it in `backend/app/services/firebase_sync.py`, keep its failures in the returned `firebase` status, and keep run documents under `users/{uid}/projects/{projectId}/runs/{runId}` so `firestore.rules` and the Reports page keep matching.
 - Keep the committed synthetic test clouds in `sample-data/synthetic/`; the backend resolves them through `sample_dir()` in `backend/app/services/preprocessing.py`. Do not commit real or large datasets.
+- Known-answer checks live in `validation/`. After changing registration, deviation detection or their adapters, run `python validation/ground_truth.py`; do not tune a setting for one scenario or remove a failing one.
 - Before handoff, run `npm run build`, `npm run lint`, and `npm test` from `frontend/`.

@@ -420,3 +420,55 @@ def finish_analysis(
         "artifacts": artifact_entries,
         "syncedAt": _now(),
     }
+
+
+# --- Deleting a project -------------------------------------------------------------
+#
+# Unlike publishing, these raise. A deletion that did not happen must be reported as a
+# failure, never as a status beside a success.
+
+#: Firestore commits at most 500 writes in one batch.
+DELETE_BATCH = 400
+
+
+def _project_document(uid: str, project_id: str) -> tuple[Any, Any, Any]:
+    from firebase_admin import firestore
+
+    from app.firebase_admin_config import get_firebase_app
+
+    app = get_firebase_app()
+    client = firestore.client(app=app)
+    return app, client, client.collection("users").document(uid).collection("projects").document(project_id)
+
+
+def read_project(uid: str, project_id: str) -> dict[str, Any] | None:
+    """This user's project document, or None when they have no such project."""
+    snapshot = _project_document(uid, project_id)[2].get()
+    return (snapshot.to_dict() or {}) if snapshot.exists else None
+
+
+def delete_project(uid: str, project_id: str) -> int:
+    """Delete a project's uploaded files, its runs and then its document.
+
+    Firestore does not delete a subcollection with its parent, so the runs are deleted
+    explicitly. The project document goes last: if anything before it fails, the project
+    is still listed and the deletion can be retried. Returns the number of runs deleted.
+    """
+    app, client, project = _project_document(uid, project_id)
+
+    bucket_name = storage_bucket()
+    if bucket_name:
+        from firebase_admin import storage as firebase_storage
+
+        bucket = firebase_storage.bucket(bucket_name, app=app)
+        for blob in bucket.list_blobs(prefix=f"users/{uid}/projects/{project_id}/"):
+            blob.delete()
+
+    runs = list(project.collection("runs").list_documents())
+    for start in range(0, len(runs), DELETE_BATCH):
+        batch = client.batch()
+        for run in runs[start:start + DELETE_BATCH]:
+            batch.delete(run)
+        batch.commit()
+    project.delete()
+    return len(runs)
