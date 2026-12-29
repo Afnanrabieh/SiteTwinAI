@@ -1,0 +1,934 @@
+{
+ "summary": {
+  "scenarios": 26,
+  "passed": 24,
+  "expected_changes": 23,
+  "found": 19,
+  "false_positives": 5,
+  "recall": 0.8260869565217391
+ },
+ "scenarios": [
+  {
+   "scenario": "unchanged",
+   "group": "baseline",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 0,
+   "found": 0,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [],
+   "measured_cm": [],
+   "mean_error_cm": null,
+   "regions": 0,
+   "within_tolerance_pct": 98.8,
+   "structuralPoints": 613,
+   "groupedPoints": 0,
+   "ungroupedPoints": 613,
+   "registration_error_deg": 0.001,
+   "registration_error_cm": 0.12,
+   "passed": true,
+   "changes": [],
+   "eps": 0.1289,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_3cm",
+   "group": "magnitude",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 0,
+   "found": 0,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [],
+   "measured_cm": [],
+   "mean_error_cm": null,
+   "regions": 0,
+   "within_tolerance_pct": 98.8,
+   "structuralPoints": 555,
+   "groupedPoints": 0,
+   "ungroupedPoints": 555,
+   "registration_error_deg": 0.02,
+   "registration_error_cm": 0.58,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": null,
+     "measured_cm": null,
+     "regions": 0,
+     "description": null
+    }
+   ],
+   "eps": 0.1294,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_7cm",
+   "group": "magnitude",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    7.0
+   ],
+   "measured_cm": [
+    7.2
+   ],
+   "mean_error_cm": 0.2,
+   "regions": 4,
+   "within_tolerance_pct": 94.5,
+   "structuralPoints": 2548,
+   "groupedPoints": 1712,
+   "ungroupedPoints": 836,
+   "registration_error_deg": 0.001,
+   "registration_error_cm": 0.13,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 7.0,
+     "measured_cm": 7.2,
+     "regions": 4,
+     "description": "Wall moved about 7 cm inward into the room"
+    }
+   ],
+   "eps": 0.1303,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_10cm",
+   "group": "magnitude",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    10.0
+   ],
+   "measured_cm": [
+    9.9
+   ],
+   "mean_error_cm": 0.1,
+   "regions": 1,
+   "within_tolerance_pct": 87.7,
+   "structuralPoints": 5961,
+   "groupedPoints": 5511,
+   "ungroupedPoints": 450,
+   "registration_error_deg": 0.004,
+   "registration_error_cm": 0.14,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 10.0,
+     "measured_cm": 9.9,
+     "regions": 1,
+     "description": "Wall moved about 10 cm inward into the room"
+    }
+   ],
+   "eps": 0.1301,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_15cm",
+   "group": "magnitude",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    14.4
+   ],
+   "mean_error_cm": 0.6,
+   "regions": 1,
+   "within_tolerance_pct": 87.0,
+   "structuralPoints": 6245,
+   "groupedPoints": 5811,
+   "ungroupedPoints": 434,
+   "registration_error_deg": 0.005,
+   "registration_error_cm": 0.13,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 14.4,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.13,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_20cm",
+   "group": "magnitude",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    20.0
+   ],
+   "measured_cm": [
+    18.6
+   ],
+   "mean_error_cm": 1.4,
+   "regions": 1,
+   "within_tolerance_pct": 87.4,
+   "structuralPoints": 5981,
+   "groupedPoints": 5544,
+   "ungroupedPoints": 437,
+   "registration_error_deg": 0.005,
+   "registration_error_cm": 0.14,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 20.0,
+     "measured_cm": 18.6,
+     "regions": 1,
+     "description": "Wall moved about 20 cm inward into the room"
+    }
+   ],
+   "eps": 0.1308,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_25cm",
+   "group": "magnitude",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    25.0
+   ],
+   "measured_cm": [
+    22.6
+   ],
+   "mean_error_cm": 2.4,
+   "regions": 1,
+   "within_tolerance_pct": 86.8,
+   "structuralPoints": 6293,
+   "groupedPoints": 5831,
+   "ungroupedPoints": 462,
+   "registration_error_deg": 0.003,
+   "registration_error_cm": 0.14,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 25.0,
+     "measured_cm": 22.6,
+     "regions": 1,
+     "description": "Wall moved about 25 cm inward into the room"
+    }
+   ],
+   "eps": 0.1315,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_10cm_outward",
+   "group": "translation",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    10.0
+   ],
+   "measured_cm": [
+    10.1
+   ],
+   "mean_error_cm": 0.1,
+   "regions": 1,
+   "within_tolerance_pct": 87.1,
+   "structuralPoints": 6327,
+   "groupedPoints": 5837,
+   "ungroupedPoints": 490,
+   "registration_error_deg": 0.001,
+   "registration_error_cm": 0.12,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 10.0,
+     "measured_cm": 10.1,
+     "regions": 1,
+     "description": "Wall moved about 10 cm outward"
+    }
+   ],
+   "eps": 0.1297,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "ceiling_10cm_lower",
+   "group": "translation",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    10.0
+   ],
+   "measured_cm": [
+    9.8
+   ],
+   "mean_error_cm": 0.2,
+   "regions": 1,
+   "within_tolerance_pct": 78.7,
+   "structuralPoints": 10431,
+   "groupedPoints": 9961,
+   "ungroupedPoints": 470,
+   "registration_error_deg": 0.005,
+   "registration_error_cm": 0.14,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "ceiling",
+     "expected_cm": 10.0,
+     "measured_cm": 9.8,
+     "regions": 1,
+     "description": "Ceiling about 10 cm lower than the design"
+    }
+   ],
+   "eps": 0.1298,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_turned_2deg",
+   "group": "rotation",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    9.5
+   ],
+   "measured_cm": [
+    9.0
+   ],
+   "mean_error_cm": 0.5,
+   "regions": 2,
+   "within_tolerance_pct": 95.1,
+   "structuralPoints": 2318,
+   "groupedPoints": 1593,
+   "ungroupedPoints": 725,
+   "registration_error_deg": 0.026,
+   "registration_error_cm": 0.17,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 9.5,
+     "measured_cm": 9.0,
+     "regions": 2,
+     "description": "Wall moved about 10 cm inward into the room"
+    }
+   ],
+   "eps": 0.132,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "wall_turned_3deg",
+   "group": "rotation",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    13.0
+   ],
+   "measured_cm": [
+    12.4
+   ],
+   "mean_error_cm": 0.6,
+   "regions": 2,
+   "within_tolerance_pct": 93.8,
+   "structuralPoints": 2937,
+   "groupedPoints": 2381,
+   "ungroupedPoints": 556,
+   "registration_error_deg": 0.025,
+   "registration_error_cm": 0.13,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 13.0,
+     "measured_cm": 12.4,
+     "regions": 2,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1296,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "two_opposite_walls",
+   "group": "multiple",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 2,
+   "found": 0,
+   "false_positives": 4,
+   "false_negatives": 2,
+   "expected_cm": [
+    10.0,
+    20.0
+   ],
+   "measured_cm": [
+    null,
+    null
+   ],
+   "mean_error_cm": null,
+   "regions": 4,
+   "within_tolerance_pct": 85.4,
+   "structuralPoints": 5267,
+   "groupedPoints": 1894,
+   "ungroupedPoints": 3373,
+   "registration_error_deg": 0.002,
+   "registration_error_cm": 9.9,
+   "passed": false,
+   "changes": [
+    {
+     "surface": "west",
+     "expected_cm": 10.0,
+     "measured_cm": null,
+     "regions": 0,
+     "description": null
+    },
+    {
+     "surface": "east",
+     "expected_cm": 20.0,
+     "measured_cm": null,
+     "regions": 0,
+     "description": null
+    }
+   ],
+   "eps": 0.1321,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "two_walls_sharing_a_corner",
+   "group": "multiple",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 2,
+   "found": 0,
+   "false_positives": 1,
+   "false_negatives": 2,
+   "expected_cm": [
+    20.0,
+    10.0
+   ],
+   "measured_cm": [
+    null,
+    null
+   ],
+   "mean_error_cm": null,
+   "regions": 1,
+   "within_tolerance_pct": 75.9,
+   "structuralPoints": 10939,
+   "groupedPoints": 10588,
+   "ungroupedPoints": 351,
+   "registration_error_deg": 0.008,
+   "registration_error_cm": 0.16,
+   "passed": false,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 20.0,
+     "measured_cm": null,
+     "regions": 0,
+     "description": null
+    },
+    {
+     "surface": "north",
+     "expected_cm": 10.0,
+     "measured_cm": null,
+     "regions": 0,
+     "description": null
+    }
+   ],
+   "eps": 0.1321,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "three_patches",
+   "group": "multiple",
+   "spacing_mm": 30,
+   "noise_mm": 5,
+   "expected_changes": 3,
+   "found": 3,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    12.0,
+    20.0,
+    15.0
+   ],
+   "measured_cm": [
+    12.1,
+    20.0,
+    15.1
+   ],
+   "mean_error_cm": 0.07,
+   "regions": 3,
+   "within_tolerance_pct": 97.0,
+   "structuralPoints": 1449,
+   "groupedPoints": 811,
+   "ungroupedPoints": 638,
+   "registration_error_deg": 0.001,
+   "registration_error_cm": 0.12,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 12.0,
+     "measured_cm": 12.1,
+     "regions": 1,
+     "description": "Wall moved about 12 cm inward into the room"
+    },
+    {
+     "surface": "south",
+     "expected_cm": 20.0,
+     "measured_cm": 20.0,
+     "regions": 1,
+     "description": "Wall moved about 20 cm inward into the room"
+    },
+    {
+     "surface": "north",
+     "expected_cm": 15.0,
+     "measured_cm": 15.1,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1312,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "spacing_20mm",
+   "group": "density",
+   "spacing_mm": 20,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    14.4
+   ],
+   "mean_error_cm": 0.6,
+   "regions": 1,
+   "within_tolerance_pct": 88.6,
+   "structuralPoints": 6900,
+   "groupedPoints": 6841,
+   "ungroupedPoints": 59,
+   "registration_error_deg": 0.004,
+   "registration_error_cm": 0.24,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 14.4,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1189,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "spacing_40mm",
+   "group": "density",
+   "spacing_mm": 40,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    14.4
+   ],
+   "mean_error_cm": 0.6,
+   "regions": 1,
+   "within_tolerance_pct": 86.9,
+   "structuralPoints": 4406,
+   "groupedPoints": 3699,
+   "ungroupedPoints": 707,
+   "registration_error_deg": 0.007,
+   "registration_error_cm": 0.11,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 14.4,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1574,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "spacing_50mm",
+   "group": "density",
+   "spacing_mm": 50,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    14.3
+   ],
+   "mean_error_cm": 0.7,
+   "regions": 1,
+   "within_tolerance_pct": 84.8,
+   "structuralPoints": 3774,
+   "groupedPoints": 2782,
+   "ungroupedPoints": 992,
+   "registration_error_deg": 0.005,
+   "registration_error_cm": 0.05,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 14.3,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1801,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "spacing_70mm",
+   "group": "density",
+   "spacing_mm": 70,
+   "noise_mm": 5,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    13.7
+   ],
+   "mean_error_cm": 1.3,
+   "regions": 1,
+   "within_tolerance_pct": 78.5,
+   "structuralPoints": 3290,
+   "groupedPoints": 1796,
+   "ungroupedPoints": 1494,
+   "registration_error_deg": 0.017,
+   "registration_error_cm": 0.02,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 13.7,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.229,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "spacing_20mm_unchanged",
+   "group": "density",
+   "spacing_mm": 20,
+   "noise_mm": 5,
+   "expected_changes": 0,
+   "found": 0,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [],
+   "measured_cm": [],
+   "mean_error_cm": null,
+   "regions": 0,
+   "within_tolerance_pct": 99.9,
+   "structuralPoints": 77,
+   "groupedPoints": 0,
+   "ungroupedPoints": 77,
+   "registration_error_deg": 0.001,
+   "registration_error_cm": 0.23,
+   "passed": true,
+   "changes": [],
+   "eps": 0.1205,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "spacing_50mm_unchanged",
+   "group": "density",
+   "spacing_mm": 50,
+   "noise_mm": 5,
+   "expected_changes": 0,
+   "found": 0,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [],
+   "measured_cm": [],
+   "mean_error_cm": null,
+   "regions": 0,
+   "within_tolerance_pct": 95.3,
+   "structuralPoints": 1200,
+   "groupedPoints": 0,
+   "ungroupedPoints": 1200,
+   "registration_error_deg": 0.001,
+   "registration_error_cm": 0.03,
+   "passed": true,
+   "changes": [],
+   "eps": 0.181,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "spacing_70mm_unchanged",
+   "group": "density",
+   "spacing_mm": 70,
+   "noise_mm": 5,
+   "expected_changes": 0,
+   "found": 0,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [],
+   "measured_cm": [],
+   "mean_error_cm": null,
+   "regions": 0,
+   "within_tolerance_pct": 88.8,
+   "structuralPoints": 1755,
+   "groupedPoints": 0,
+   "ungroupedPoints": 1755,
+   "registration_error_deg": 0.013,
+   "registration_error_cm": 0.02,
+   "passed": true,
+   "changes": [],
+   "eps": 0.2246,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "noise_0mm",
+   "group": "noise",
+   "spacing_mm": 30,
+   "noise_mm": 0,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    14.4
+   ],
+   "mean_error_cm": 0.6,
+   "regions": 1,
+   "within_tolerance_pct": 88.2,
+   "structuralPoints": 4138,
+   "groupedPoints": 3827,
+   "ungroupedPoints": 311,
+   "registration_error_deg": 0.003,
+   "registration_error_cm": 0.01,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 14.4,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1555,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "noise_10mm",
+   "group": "noise",
+   "spacing_mm": 30,
+   "noise_mm": 10,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    14.4
+   ],
+   "mean_error_cm": 0.6,
+   "regions": 1,
+   "within_tolerance_pct": 88.6,
+   "structuralPoints": 4405,
+   "groupedPoints": 4048,
+   "ungroupedPoints": 357,
+   "registration_error_deg": 0.004,
+   "registration_error_cm": 0.2,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 14.4,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1467,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "noise_20mm",
+   "group": "noise",
+   "spacing_mm": 30,
+   "noise_mm": 20,
+   "expected_changes": 1,
+   "found": 1,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [
+    15.0
+   ],
+   "measured_cm": [
+    14.3
+   ],
+   "mean_error_cm": 0.7,
+   "regions": 1,
+   "within_tolerance_pct": 86.9,
+   "structuralPoints": 7057,
+   "groupedPoints": 5810,
+   "ungroupedPoints": 1247,
+   "registration_error_deg": 0.005,
+   "registration_error_cm": 0.44,
+   "passed": true,
+   "changes": [
+    {
+     "surface": "east",
+     "expected_cm": 15.0,
+     "measured_cm": 14.3,
+     "regions": 1,
+     "description": "Wall moved about 15 cm inward into the room"
+    }
+   ],
+   "eps": 0.1273,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "noise_10mm_unchanged",
+   "group": "noise",
+   "spacing_mm": 30,
+   "noise_mm": 10,
+   "expected_changes": 0,
+   "found": 0,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [],
+   "measured_cm": [],
+   "mean_error_cm": null,
+   "regions": 0,
+   "within_tolerance_pct": 98.8,
+   "structuralPoints": 482,
+   "groupedPoints": 0,
+   "ungroupedPoints": 482,
+   "registration_error_deg": 0.004,
+   "registration_error_cm": 0.2,
+   "passed": true,
+   "changes": [],
+   "eps": 0.149,
+   "min_points": 11,
+   "min_region_points": 50
+  },
+  {
+   "scenario": "noise_20mm_unchanged",
+   "group": "noise",
+   "spacing_mm": 30,
+   "noise_mm": 20,
+   "expected_changes": 0,
+   "found": 0,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "expected_cm": [],
+   "measured_cm": [],
+   "mean_error_cm": null,
+   "regions": 0,
+   "within_tolerance_pct": 97.3,
+   "structuralPoints": 1479,
+   "groupedPoints": 0,
+   "ungroupedPoints": 1479,
+   "registration_error_deg": 0.004,
+   "registration_error_cm": 0.42,
+   "passed": true,
+   "changes": [],
+   "eps": 0.1271,
+   "min_points": 11,
+   "min_region_points": 50
+  }
+ ]
+}
