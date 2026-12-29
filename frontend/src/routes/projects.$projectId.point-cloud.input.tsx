@@ -99,7 +99,7 @@ export default function PointCloudInputRoute() {
 
       <div className="stage-advance">
         {ready ? (
-          <Link className="button button-dark" to="../preprocessing">
+          <Link className="button button-dark" to="preprocessing">
             Continue to preprocessing <ArrowRight size={14} />
           </Link>
         ) : (

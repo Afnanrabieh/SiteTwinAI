@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
@@ -133,6 +133,17 @@ describe('point cloud data input page', () => {
 
     expect(await screen.findByText('Unreadable')).toBeInTheDocument()
     expect(screen.getByText(/Point cloud is empty or could not be decoded/)).toBeInTheDocument()
+  })
+
+  it('continues to preprocessing from the data input page', async () => {
+    pointCloud.state.mockResolvedValue(loadedState)
+    renderAt('/projects/prj-001/point-cloud')
+
+    const next = await screen.findByRole('link', { name: /Continue to preprocessing/ })
+    expect(next).toHaveAttribute('href', '/projects/prj-001/point-cloud/preprocessing')
+    fireEvent.click(next)
+    expect(await screen.findByRole('button', { name: /Run preprocessing/i })).toBeInTheDocument()
+    expect(screen.queryByText(/404/)).not.toBeInTheDocument()
   })
 
   it('offers every pipeline stage as navigation', async () => {
