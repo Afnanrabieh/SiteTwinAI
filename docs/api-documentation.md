@@ -77,6 +77,13 @@ exactly that. `verdict.improved` is false in that case, and no accuracy figure i
 reported anywhere, because a real scan has no known correct transformation to measure
 against.
 
+### Deviation settings
+
+`eps`, `minPoints` and `minRegionPoints` are optional. Left out, they are chosen from the
+scan's measured point spacing; given, they are used as given. `parameters` reports the values
+used, `sampling` the measured spacings and what was adapted, and `clustering` how many points
+past tolerance belong to a structural region and how many do not.
+
 ### Whole-pipeline analysis runs
 
 `POST /api/pointcloud/{dataset_id}/analysis` runs preprocessing, then registration, then

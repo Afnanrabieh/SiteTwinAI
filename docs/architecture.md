@@ -61,6 +61,12 @@ against a bad alignment describe the alignment rather than the building. No accu
 reported anywhere: a real scan has no known correct transformation to measure against, and the
 synthetic self-test that does (`APPLY_TEST_TRANSFORMATION`) is deliberately not run by the API.
 
+The deviation module was tuned on clouds with a point every 2 cm, and preprocessed clouds are
+sparser. `app/services/deviation_sampling.py` therefore fills the design surface between
+neighbouring coplanar points and scales the clustering settings to the scan's measured spacing;
+at 2 cm it changes nothing. Each result reports both spacings, the settings used, and how many
+points past tolerance ended up in a region.
+
 Clustering is the deviation module's own DBSCAN pass over the points outside tolerance; it is
 part of stage 4 rather than a stage of its own, and its output is `DeviationResult.regions`.
 
