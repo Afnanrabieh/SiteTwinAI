@@ -162,6 +162,11 @@ def _from_result(result: Any) -> dict[str, Any]:
     return _metrics(result.fitness, result.inlier_rmse, len(result.correspondence_set))
 
 
+#: Fitness moves by a few hundredths of a percent whenever points shift at all. A drop this
+#: small on a pair that was already aligned is not a worse fit.
+FITNESS_NOISE = 0.002
+
+
 def _verdict(
     before: dict[str, Any],
     after: dict[str, Any],
@@ -176,7 +181,7 @@ def _verdict(
         else None
     )
     return {
-        "improved": after["fitness"] >= before["fitness"],
+        "improved": after["fitness"] >= before["fitness"] - FITNESS_NOISE,
         "fitnessChange": after["fitness"] - before["fitness"],
         "rmseChange": rmse_change,
         "ambiguous": ambiguous,
