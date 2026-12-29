@@ -160,10 +160,13 @@ export default function PointCloudDeviationRoute() {
           <label>
             <span>Min region points</span>
             <input
-              type="number" min={1} max={100000} step={10} value={deviationOptions.minRegionPoints}
-              onChange={(event) => setDeviationOptions({ ...deviationOptions, minRegionPoints: Number(event.target.value) })}
+              type="number" min={1} max={100000} step={1} placeholder="Auto" value={deviationOptions.minRegionPoints ?? ''}
+              onChange={(event) => setDeviationOptions({
+                ...deviationOptions,
+                minRegionPoints: event.target.value === '' ? null : Number(event.target.value),
+              })}
             />
-            <small>smaller clusters are not reported</small>
+            <small>empty: chosen from the point spacing</small>
           </label>
           <button
             className="button button-dark"
@@ -235,6 +238,16 @@ export default function PointCloudDeviationRoute() {
               </div>
             </div>
 
+            {deviation.clustering && deviation.sampling && (
+              <p className="stage-intro">
+                {formatCount(deviation.clustering.groupedPoints)} of {formatCount(deviation.clustering.structuralPoints)} points
+                past tolerance form structural regions; the other {formatCount(deviation.clustering.ungroupedPoints)} are
+                scattered or in patches too small to report. Scan points are about {formatCentimetres(deviation.sampling.scanSpacingM)} apart,
+                so a region needs {formatCount(deviation.parameters.minRegionPoints)} points
+                within reach of {formatCentimetres(deviation.parameters.eps)} of each other.
+              </p>
+            )}
+
             {!deviation.heatmapFile && (
               <div className="pipeline-warnings">
                 <strong><TriangleAlert size={14} /> The heatmap could not be written for this run</strong>
@@ -286,9 +299,12 @@ export default function PointCloudDeviationRoute() {
                     <tr>
                       <td colSpan={7} className="empty-table">
                         {(deviation.regions.length === 0)
-                          ? 'No region passed the clustering thresholds for this run. With ' +
-                            `${formatPercent(summary.withinTolerancePercent, 1)} of points within tolerance, that is a close match ` +
-                            'rather than a missing result; lower the tolerance or the minimum region size to look closer.'
+                          ? summary.withinTolerancePercent >= 90
+                            ? 'No region passed the clustering thresholds for this run. With ' +
+                              `${formatPercent(summary.withinTolerancePercent, 1)} of points within tolerance, that is a close match ` +
+                              'rather than a missing result; lower the tolerance or the minimum region size to look closer.'
+                            : `No region found, but only ${formatPercent(summary.withinTolerancePercent, 1)} of points are within tolerance. ` +
+                              'This is not a close match: check the alignment and the heatmap before relying on it.'
                           : 'No region of this type was found in this run.'}
                       </td>
                     </tr>
